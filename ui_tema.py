@@ -398,9 +398,10 @@ class BotaoEngrenagem(tk.Canvas):
     def _passo_animacao(self):
         self._anim_id = None
         alvo = 1.0 if (self._em_hover and self._estado == "normal") else 0.0
-        novo = interpolar_hover(self._progresso, alvo, passo=0.14)
+        novo = interpolar_hover(self._progresso, alvo, passo=0.045)
         self._progresso = novo
-        suave = 1.0 - (1.0 - novo) * (1.0 - novo)
+        # Curva suave ease-in-out para rotação lenta e elegante
+        suave = novo * novo * (3.0 - 2.0 * novo)
         self._angulo = 60.0 * suave
         try:
             self.desenhar()
@@ -456,10 +457,7 @@ class BotaoEngrenagem(tk.Canvas):
             return "break"
 
     def definir_login_ativo(self, ativo):
-        novo = bool(ativo)
-        if self._ativo_login != novo:
-            self._ativo_login = novo
-            self.desenhar()
+        self._ativo_login = bool(ativo)
 
     def configure(self, **kwargs):
         if "cor_fundo" in kwargs:
@@ -489,7 +487,7 @@ class BotaoEngrenagem(tk.Canvas):
     config = configure
 
     @staticmethod
-    def _pontos_engrenagem(cx, cy, r_ext, r_int, dentes=8, angulo_deg=0.0):
+    def _pontos_engrenagem(cx, cy, r_ext, r_int, dentes=6, angulo_deg=0.0):
         pontos = []
         base = math.radians(angulo_deg)
         passo = (2.0 * math.pi) / dentes
@@ -497,10 +495,10 @@ class BotaoEngrenagem(tk.Canvas):
             a0 = base + i * passo
             for frac, raio in (
                 (0.00, r_int),
-                (0.18, r_int),
-                (0.28, r_ext),
-                (0.50, r_ext),
-                (0.60, r_int),
+                (0.14, r_int),
+                (0.24, r_ext),
+                (0.54, r_ext),
+                (0.64, r_int),
                 (0.78, r_int),
             ):
                 ang = a0 + passo * frac
@@ -508,14 +506,15 @@ class BotaoEngrenagem(tk.Canvas):
                 pontos.append(cy + raio * math.sin(ang))
         return pontos
 
-    def _obter_imagem_engrenagem(self, cor_hex, angulo_deg, tam_px=18):
+    def _obter_imagem_engrenagem(self, cor_hex, angulo_deg, tam_px=19):
         if not PIL_DISPONIVEL or Image is None or ImageDraw is None or ImageTk is None:
             return None
-        ang_q = int(round(angulo_deg / 3.0) * 3) % 45
+        passo_ang = 60
+        ang_q = int(round(angulo_deg)) % passo_ang
         chave = (cor_hex, ang_q, tam_px)
         if chave in self._gear_frames_cache:
             return self._gear_frames_cache[chave]
-        escala = 6
+        escala = 8
         lado = tam_px * escala
         cx = cy = lado / 2.0
         img = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
@@ -523,19 +522,21 @@ class BotaoEngrenagem(tk.Canvas):
         pts = self._pontos_engrenagem(
             cx,
             cy,
-            r_ext=lado * 0.44,
-            r_int=lado * 0.31,
-            dentes=8,
+            r_ext=lado * 0.45,
+            r_int=lado * 0.325,
+            dentes=6,
             angulo_deg=ang_q,
         )
         pares = [(pts[i], pts[i + 1]) for i in range(0, len(pts), 2)]
         cor_rgb = tuple(int(cor_hex.lstrip("#")[j : j + 2], 16) for j in (0, 2, 4)) + (255,)
         draw.polygon(pares, fill=cor_rgb)
+        r_anel = lado * 0.35
+        draw.ellipse((cx - r_anel, cy - r_anel, cx + r_anel, cy + r_anel), fill=cor_rgb)
         r_furo = lado * 0.165
         draw.ellipse((cx - r_furo, cy - r_furo, cx + r_furo, cy + r_furo), fill=(0, 0, 0, 0))
         reduzida = img.resize((tam_px, tam_px), REAMOSTRAGEM_LANCZOS)
         foto = ImageTk.PhotoImage(reduzida)
-        if len(self._gear_frames_cache) > 64:
+        if len(self._gear_frames_cache) > 128:
             self._gear_frames_cache.clear()
         self._gear_frames_cache[chave] = foto
         return foto
@@ -547,13 +548,13 @@ class BotaoEngrenagem(tk.Canvas):
             largura = altura = self._tamanho
         self.delete("all")
         p = self._progresso
-        suave = 1.0 - (1.0 - p) * (1.0 - p)
+        suave = p * p * (3.0 - 2.0 * p)
         cor_base = misturar_cores(self._cor_fg, self._cor_hover, suave)
         cor_borda = misturar_cores(self._cor_borda, self._cor_borda_hover, suave)
         cor_icone = misturar_cores(self._cor_icone, self._cor_icone_hover, suave)
-        pad = 2.0 + (0.6 if self._pressionado else -0.4 * suave)
-        x1 = max(1.0, pad)
-        y1 = max(1.0, pad)
+        pad = 2.5 + (0.6 if self._pressionado else -0.3 * suave)
+        x1 = max(1.5, pad)
+        y1 = max(1.5, pad)
         x2 = max(x1 + 4, largura - x1)
         y2 = max(y1 + 4, altura - y1)
         r = min(self._raio, (x2 - x1) / 2, (y2 - y1) / 2)
@@ -572,29 +573,20 @@ class BotaoEngrenagem(tk.Canvas):
         )
         cx = largura / 2.0
         cy = altura / 2.0 + (0.5 if self._pressionado else 0.0)
-        foto = self._obter_imagem_engrenagem(cor_icone, self._angulo, tam_px=18)
+        foto = self._obter_imagem_engrenagem(cor_icone, self._angulo, tam_px=19)
         if foto is not None:
             self._gear_photo_ref = foto
             self.create_image(cx, cy, image=foto, anchor="center")
         else:
             pts = self._pontos_engrenagem(
-                cx, cy, r_ext=7.6, r_int=5.3, dentes=8, angulo_deg=self._angulo
+                cx, cy, r_ext=8.2, r_int=5.9, dentes=6, angulo_deg=self._angulo
             )
             self.create_polygon(pts, fill=cor_icone, outline="")
             self.create_oval(
-                cx - 2.9, cy - 2.9, cx + 2.9, cy + 2.9, fill=cor_base, outline=""
+                cx - 6.3, cy - 6.3, cx + 6.3, cy + 6.3, fill=cor_icone, outline=""
             )
-        if self._ativo_login:
-            dx = x2 - 4.0
-            dy = y1 + 4.0
             self.create_oval(
-                dx - 4.0,
-                dy - 4.0,
-                dx + 4.0,
-                dy + 4.0,
-                fill=PALETA["primario"],
-                outline=cor_base,
-                width=1.5,
+                cx - 3.1, cy - 3.1, cx + 3.1, cy + 3.1, fill=cor_base, outline=""
             )
 
 

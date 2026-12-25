@@ -118,43 +118,46 @@ TRADUCOES = {
         "st_pausado": "Pausado",
         "st_cancelado": "Cancelado",
         "guia_titulo": "Como mexer no Baixador",
-        "guia_subtitulo": "Atalhos, formatos, login e dicas rápidas",
+        "guia_subtitulo": "Passo a passo simples, atalhos e dicas rápidas",
+        "guia_secao_passos": "Passo a passo rápido",
+        "guia_passos_texto": (
+            "1. Cole o link do vídeo, playlist ou foto no campo de URL.\n"
+            "2. Escolha o modo (só vídeo, só áudio, vídeo + áudio, corte ou foto PNG).\n"
+            "3. (Opcional) Dê duplo clique em uma linha da tabela para escolher a qualidade.\n"
+            "4. Clique em 'Adicionar à fila' e depois em 'Iniciar fila'."
+        ),
         "guia_secao_atalhos": "Atalhos de teclado e mouse",
         "guia_atalhos_texto": (
-            "• Duplo clique (tabela de formatos): seleciona o código de vídeo ou áudio.\n"
-            "• Duplo clique (fila): tenta novamente um item com erro ou cancelado.\n"
-            "• F5: recarrega as informações e formatos do link atual.\n"
-            "• Ctrl+Enter: adiciona o link à fila (ou inicia a fila se a URL estiver vazia).\n"
+            "• Duplo clique (tabela de formatos): seleciona o vídeo ou áudio.\n"
+            "• Duplo clique (fila): tenta de novo um item com erro ou cancelado.\n"
+            "• F5: recarrega os formatos do link atual.\n"
+            "• Ctrl+Enter: adiciona à fila (ou inicia a fila se o link estiver vazio).\n"
             "• Delete: remove o item selecionado da fila."
         ),
-        "guia_secao_tabela": "Tabela de formatos e cores",
+        "guia_secao_tabela": "Cores da tabela",
         "guia_tabela_texto": (
-            "• Linhas verdes indicam faixas somente de áudio.\n"
-            "• Linhas brancas indicam faixas de vídeo (ou vídeo + áudio).\n"
-            "• Marque 'Todos os formatos' se quiser listar todas as variações disponíveis.\n"
-            "• Sem selecionar códigos, o yt-dlp escolhe automaticamente a melhor qualidade."
+            "• Verde: faixa somente de áudio.\n"
+            "• Branco: faixa de vídeo (ou vídeo + áudio).\n"
+            "• Se você não escolher nenhum código, o app pega a melhor qualidade sozinho."
         ),
-        "guia_secao_login": "Login embutido e Cookies",
+        "guia_secao_login": "Login e Cookies",
         "guia_login_texto": (
-            "• Abra a engrenagem > Login para entrar em YouTube, Vimeo, TikTok, Instagram, "
-            "X/Twitter ou outro site. Feche a janela ao concluir para salvar os cookies.\n"
-            "• Em 'Origem dos cookies', o modo Automático tenta os navegadores detectados "
-            "e o cookies.txt com fallback automático se houver erro.\n"
-            "• Quando há login salvo, aparece um ponto verde no ícone de engrenagem."
+            "• Clique na engrenagem > Login para entrar em YouTube, Vimeo, TikTok, Instagram, "
+            "X / Twitter ou outro site. Quando terminar de entrar, feche a janela para salvar.\n"
+            "• Na 'Origem dos cookies', deixe em Automático para o app tentar sozinho se um site pedir login."
         ),
-        "guia_secao_referer": "Campo Referer (Vimeo 403)",
+        "guia_secao_referer": "Campo Referer (só para Vimeo 403)",
         "guia_referer_texto": (
-            "• Opcional: só preencha quando um vídeo incorporado (comum no Vimeo) retornar "
-            "erro 403 Forbidden mesmo logado.\n"
-            "• Cole o endereço da página/site onde o vídeo está incorporado."
+            "• Pode deixar em branco na maioria dos casos.\n"
+            "• Só preencha se um vídeo incorporado (comum no Vimeo) der erro 403 mesmo logado — "
+            "cole o link da página onde o vídeo está colocado."
         ),
-        "guia_secao_dicas": "Edição e Fila",
+        "guia_secao_dicas": "Dicas úteis",
         "guia_dicas_texto": (
-            "• Ative 'Converter ProRes 422 HQ (AE)' para gerar MOV pronto para After Effects "
-            "(10-bit 4:2:2 + áudio PCM 24-bit).\n"
-            "• Use 'Importar .txt' ou 'Colar lista' para adicionar vários links de uma vez.\n"
-            "• Itens pendentes são salvos automaticamente ao fechar o programa.\n"
-            "• Ajuste 'Simultâneos' (1 a 8) para baixar mais de um arquivo ao mesmo tempo."
+            "• Marque 'Converter ProRes 422 HQ (AE)' para editar direto no After Effects.\n"
+            "• Use 'Importar .txt' ou 'Colar lista' para baixar vários links de uma vez.\n"
+            "• A fila pendente fica salva sozinha quando você fecha o programa.\n"
+            "• Em 'Simultâneos', escolha de 1 a 8 downloads ao mesmo tempo."
         ),
         "boas_vindas_titulo": "Bem-vindo ao Baixador",
         "boas_vindas_msg": (
@@ -267,43 +270,46 @@ TRADUCOES = {
         "st_pausado": "Paused",
         "st_cancelado": "Canceled",
         "guia_titulo": "How to use Baixador",
-        "guia_subtitulo": "Shortcuts, formats, sign-in and quick tips",
+        "guia_subtitulo": "Simple step-by-step guide, shortcuts and quick tips",
+        "guia_secao_passos": "Quick start",
+        "guia_passos_texto": (
+            "1. Paste the video, playlist or photo link in the URL box.\n"
+            "2. Pick a mode (video only, audio only, video + audio, trim or PNG photo).\n"
+            "3. (Optional) Double-click a row in the table to pick a specific quality.\n"
+            "4. Click 'Add to queue' and then 'Start queue'."
+        ),
         "guia_secao_atalhos": "Keyboard and mouse shortcuts",
         "guia_atalhos_texto": (
-            "• Double-click (formats table): selects the video or audio code.\n"
+            "• Double-click (formats table): selects the video or audio track.\n"
             "• Double-click (queue): retries a failed or canceled item.\n"
-            "• F5: refreshes info and formats for the current link.\n"
-            "• Ctrl+Enter: adds the link to the queue (or starts the queue if URL is empty).\n"
+            "• F5: refreshes formats for the current link.\n"
+            "• Ctrl+Enter: adds to queue (or starts queue if URL is empty).\n"
             "• Delete: removes the selected item from the queue."
         ),
-        "guia_secao_tabela": "Formats table and colors",
+        "guia_secao_tabela": "Table colors",
         "guia_tabela_texto": (
-            "• Green rows indicate audio-only tracks.\n"
-            "• White rows indicate video (or video + audio) tracks.\n"
-            "• Check 'All formats' to list every available stream.\n"
-            "• Leave codes blank to let yt-dlp automatically pick the best quality."
+            "• Green: audio-only track.\n"
+            "• White: video (or video + audio) track.\n"
+            "• If you leave the codes blank, the app automatically picks the best quality."
         ),
-        "guia_secao_login": "Embedded sign-in and Cookies",
+        "guia_secao_login": "Sign in and Cookies",
         "guia_login_texto": (
-            "• Open Gear > Sign in to log into YouTube, Vimeo, TikTok, Instagram, X/Twitter "
-            "or any other site. Close the window when done to save cookies.\n"
-            "• Under 'Cookie source', Automatic tries detected browsers and cookies.txt "
-            "with automatic fallback on failure.\n"
-            "• A small green dot on the gear icon shows when a login is saved."
+            "• Click Gear > Sign in to log into YouTube, Vimeo, TikTok, Instagram, "
+            "X / Twitter or another site. Close the window when done to save.\n"
+            "• Under 'Cookie source', leave it on Automatic so the app retries automatically if needed."
         ),
-        "guia_secao_referer": "Referer field (Vimeo 403)",
+        "guia_secao_referer": "Referer field (only for Vimeo 403)",
         "guia_referer_texto": (
-            "• Optional: only fill this when an embedded video (common on Vimeo) returns "
-            "HTTP 403 Forbidden even when signed in.\n"
-            "• Paste the address of the page/site where the video is embedded."
+            "• You can leave this blank most of the time.\n"
+            "• Only fill it in if an embedded video (common on Vimeo) gives error 403 even when signed in — "
+            "paste the link of the page where the video is embedded."
         ),
-        "guia_secao_dicas": "Editing and Queue",
+        "guia_secao_dicas": "Useful tips",
         "guia_dicas_texto": (
-            "• Enable 'Convert ProRes 422 HQ (AE)' to create After Effects-ready MOV files "
-            "(10-bit 4:2:2 + 24-bit PCM audio).\n"
-            "• Use 'Import .txt' or 'Paste list' to queue multiple links at once.\n"
-            "• Pending items are saved automatically when you close the app.\n"
-            "• Adjust 'Parallel' (1 to 8) to download multiple files simultaneously."
+            "• Check 'Convert ProRes 422 HQ (AE)' to edit directly in After Effects.\n"
+            "• Use 'Import .txt' or 'Paste list' to download multiple links at once.\n"
+            "• Pending queue items are saved automatically when you close the app.\n"
+            "• Adjust 'Parallel' (1 to 8) to download multiple files at the same time."
         ),
         "boas_vindas_titulo": "Welcome to Baixador",
         "boas_vindas_msg": (
@@ -416,42 +422,45 @@ TRADUCOES = {
         "st_pausado": "Pausado",
         "st_cancelado": "Cancelado",
         "guia_titulo": "Cómo usar Baixador",
-        "guia_subtitulo": "Atajos, formatos, inicio de sesión y consejos",
+        "guia_subtitulo": "Paso a paso simple, atajos y consejos",
+        "guia_secao_passos": "Paso a paso rápido",
+        "guia_passos_texto": (
+            "1. Pega el enlace del video, playlist o foto en el campo de URL.\n"
+            "2. Elige el modo (solo video, solo audio, video + audio, recorte o foto PNG).\n"
+            "3. (Opcional) Haz doble clic en la tabla para elegir una calidad específica.\n"
+            "4. Pulsa 'Añadir a la cola' y luego 'Iniciar cola'."
+        ),
         "guia_secao_atalhos": "Atajos de teclado y ratón",
         "guia_atalhos_texto": (
-            "• Doble clic (tabla de formatos): selecciona el código de video o audio.\n"
+            "• Doble clic (formatos): selecciona video o audio.\n"
             "• Doble clic (cola): reintenta un elemento con error o cancelado.\n"
-            "• F5: recarga la información y formatos del enlace actual.\n"
-            "• Ctrl+Enter: añade el enlace a la cola (o la inicia si la URL está vacía).\n"
-            "• Supr: elimina el elemento seleccionado de la cola."
+            "• F5: recarga los formatos del enlace actual.\n"
+            "• Ctrl+Enter: añade a la cola (o la inicia si la URL está vacía).\n"
+            "• Supr: elimina el elemento seleccionado."
         ),
-        "guia_secao_tabela": "Tabla de formatos y colores",
+        "guia_secao_tabela": "Colores de la tabla",
         "guia_tabela_texto": (
-            "• Las filas verdes indican pistas solo de audio.\n"
-            "• Las filas blancas indican pistas de video (o video + audio).\n"
-            "• Marca 'Todos los formatos' para ver todas las opciones disponibles.\n"
-            "• Si dejas los códigos vacíos, yt-dlp elige la mejor calidad."
+            "• Verde: pista solo de audio.\n"
+            "• Blanco: pista de video (o video + audio).\n"
+            "• Si no eliges códigos, la app descarga la mejor calidad automáticamente."
         ),
         "guia_secao_login": "Inicio de sesión y Cookies",
         "guia_login_texto": (
-            "• Abre el engranaje > Iniciar sesión para entrar en YouTube, Vimeo, TikTok, "
-            "Instagram, X/Twitter u otro sitio. Cierra la ventana al terminar para guardar.\n"
-            "• En 'Origen de cookies', Automático prueba navegadores y cookies.txt.\n"
-            "• Un punto verde en el engranaje indica que hay una sesión guardada."
+            "• Abre el engranaje > Iniciar sesión para YouTube, Vimeo, TikTok, Instagram, "
+            "X / Twitter u otro sitio. Cierra la ventana al terminar para guardar.\n"
+            "• En 'Origen de cookies', deja Automático para que la app intente sola si hace falta."
         ),
-        "guia_secao_referer": "Campo Referer (Vimeo 403)",
+        "guia_secao_referer": "Campo Referer (solo para Vimeo 403)",
         "guia_referer_texto": (
-            "• Opcional: rellénalo solo si un video incrustado (común en Vimeo) devuelve "
-            "error 403 Forbidden aunque hayas iniciado sesión.\n"
-            "• Pega la dirección de la página donde está insertado el video."
+            "• Puedes dejarlo vacío casi siempre.\n"
+            "• Rellénalo solo si un video incrustado (Vimeo) da error 403 aun con sesión iniciada."
         ),
-        "guia_secao_dicas": "Edición y Cola",
+        "guia_secao_dicas": "Consejos útiles",
         "guia_dicas_texto": (
-            "• Activa 'Convertir ProRes 422 HQ (AE)' para crear MOV listo para After Effects "
-            "(10-bit 4:2:2 + audio PCM 24-bit).\n"
-            "• Usa 'Importar .txt' o 'Pegar lista' para añadir varios enlaces.\n"
-            "• Los elementos pendientes se guardan automáticamente al cerrar.\n"
-            "• Ajusta 'Simultáneos' (1 a 8) para descargar varios archivos a la vez."
+            "• Activa 'Convertir ProRes 422 HQ (AE)' para editar en After Effects.\n"
+            "• Usa 'Importar .txt' o 'Pegar lista' para varios enlaces a la vez.\n"
+            "• La cola pendiente se guarda automáticamente al cerrar.\n"
+            "• Ajusta 'Simultáneos' (1 a 8) para descargar varios archivos."
         ),
         "boas_vindas_titulo": "Bienvenido a Baixador",
         "boas_vindas_msg": (
@@ -564,42 +573,45 @@ TRADUCOES = {
         "st_pausado": "En pause",
         "st_cancelado": "Annulé",
         "guia_titulo": "Comment utiliser Baixador",
-        "guia_subtitulo": "Raccourcis, formats, connexion et astuces",
+        "guia_subtitulo": "Guide simple, raccourcis et astuces",
+        "guia_secao_passos": "Guide rapide",
+        "guia_passos_texto": (
+            "1. Collez le lien de la vidéo, playlist ou photo dans le champ URL.\n"
+            "2. Choisissez le mode (vidéo seule, audio seul, vidéo + audio, extrait ou PNG).\n"
+            "3. (Optionnel) Double-cliquez sur une ligne pour choisir la qualité.\n"
+            "4. Cliquez sur 'Ajouter à la file' puis 'Démarrer'."
+        ),
         "guia_secao_atalhos": "Raccourcis clavier et souris",
         "guia_atalhos_texto": (
-            "• Double-clic (formats) : sélectionne le code vidéo ou audio.\n"
+            "• Double-clic (formats) : sélectionne la vidéo ou l'audio.\n"
             "• Double-clic (file) : réessaie un élément en erreur ou annulé.\n"
-            "• F5 : actualise les informations et formats du lien.\n"
-            "• Ctrl+Entrée : ajoute le lien à la file (ou démarre si l'URL est vide).\n"
-            "• Suppr : retire l'élément sélectionné de la file."
+            "• F5 : actualise les formats du lien actuel.\n"
+            "• Ctrl+Entrée : ajoute à la file (ou démarre si l'URL est vide).\n"
+            "• Suppr : retire l'élément sélectionné."
         ),
-        "guia_secao_tabela": "Tableau des formats et couleurs",
+        "guia_secao_tabela": "Couleurs du tableau",
         "guia_tabela_texto": (
-            "• Les lignes vertes indiquent les pistes audio uniquement.\n"
-            "• Les lignes blanches indiquent la vidéo (ou vidéo + audio).\n"
-            "• Cochez 'Tous les formats' pour afficher tous les flux.\n"
-            "• Sans code sélectionné, yt-dlp choisit la meilleure qualité."
+            "• Vert : piste audio uniquement.\n"
+            "• Blanc : piste vidéo (ou vidéo + audio).\n"
+            "• Sans code choisi, l'application sélectionne la meilleure qualité."
         ),
-        "guia_secao_login": "Connexion intégrée et Cookies",
+        "guia_secao_login": "Connexion et Cookies",
         "guia_login_texto": (
             "• Ouvrez Engrenage > Connexion pour YouTube, Vimeo, TikTok, Instagram, "
-            "X/Twitter ou un autre site. Fermez la fenêtre pour enregistrer.\n"
-            "• En mode Automatique, les navigateurs détectés et cookies.txt sont essayés.\n"
-            "• Un point vert sur l'engrenage indique qu'une session est enregistrée."
+            "X / Twitter ou un autre site. Fermez la fenêtre pour enregistrer.\n"
+            "• Laissez 'Source des cookies' sur Automatique pour un essai automatique."
         ),
-        "guia_secao_referer": "Champ Referer (Vimeo 403)",
+        "guia_secao_referer": "Champ Referer (Vimeo 403 uniquement)",
         "guia_referer_texto": (
-            "• Optionnel : à remplir seulement si une vidéo intégrée (Vimeo) renvoie "
-            "une erreur 403 Forbidden même connecté.\n"
-            "• Collez l'adresse de la page intégrant la vidéo."
+            "• Laissez vide dans la plupart des cas.\n"
+            "• À remplir seulement si une vidéo intégrée (Vimeo) renvoie une erreur 403 même connecté."
         ),
-        "guia_secao_dicas": "Montage et File",
+        "guia_secao_dicas": "Astuces utiles",
         "guia_dicas_texto": (
-            "• Activez 'Convertir ProRes 422 HQ (AE)' pour créer des fichiers MOV "
-            "prêts pour After Effects (10-bit 4:2:2 + PCM 24-bit).\n"
+            "• Activez 'Convertir ProRes 422 HQ (AE)' pour monter dans After Effects.\n"
             "• Utilisez 'Importer .txt' ou 'Coller liste' pour plusieurs liens.\n"
-            "• Les éléments en attente sont sauvegardés automatiquement.\n"
-            "• Réglez 'Parallèles' (1 à 8) pour télécharger en simultané."
+            "• La file d'attente est sauvegardée automatiquement.\n"
+            "• Réglez 'Parallèles' (1 à 8) pour plusieurs téléchargements simultanés."
         ),
         "boas_vindas_titulo": "Bienvenue dans Baixador",
         "boas_vindas_msg": (
@@ -712,39 +724,42 @@ TRADUCOES = {
         "st_pausado": "Pausiert",
         "st_cancelado": "Abgebrochen",
         "guia_titulo": "Anleitung für Baixador",
-        "guia_subtitulo": "Kürzel, Formate, Login und schnelle Tipps",
+        "guia_subtitulo": "Einfache Schritt-für-Schritt-Anleitung & Kürzel",
+        "guia_secao_passos": "Schnellstart",
+        "guia_passos_texto": (
+            "1. Füge den Link zum Video, zur Playlist oder zum Foto ein.\n"
+            "2. Wähle den Modus (nur Video, nur Audio, Video + Audio, Schnitt oder PNG).\n"
+            "3. (Optional) Doppelklicke auf eine Zeile, um eine Qualität zu wählen.\n"
+            "4. Klicke auf 'Zur Warteschlange' und dann auf 'Starten'."
+        ),
         "guia_secao_atalhos": "Tastatur- und Mauskürzel",
         "guia_atalhos_texto": (
-            "• Doppelklick (Formate): wählt den Video- oder Audiocode.\n"
+            "• Doppelklick (Formate): wählt Video oder Audio.\n"
             "• Doppelklick (Warteschlange): startet fehlerhafte Einträge neu.\n"
-            "• F5: lädt Infos und Formate des Links neu.\n"
-            "• Strg+Enter: fügt hinzu (oder startet, wenn das URL-Feld leer ist).\n"
+            "• F5: lädt Formate des aktuellen Links neu.\n"
+            "• Strg+Enter: fügt hinzu (oder startet bei leerem URL-Feld).\n"
             "• Entf: entfernt den ausgewählten Eintrag."
         ),
-        "guia_secao_tabela": "Format-Tabelle und Farben",
+        "guia_secao_tabela": "Tabellenfarben",
         "guia_tabela_texto": (
-            "• Grüne Zeilen sind reine Audiospuren.\n"
-            "• Weiße Zeilen sind Videospuren (oder Video + Audio).\n"
-            "• Aktiviere 'Alle Formate', um alle Streams zu sehen.\n"
-            "• Ohne Codewahl nutzt yt-dlp automatisch die beste Qualität."
+            "• Grün: reine Audiospur.\n"
+            "• Weiß: Videospur (oder Video + Audio).\n"
+            "• Ohne Auswahl nutzt die App automatisch die beste Qualität."
         ),
-        "guia_secao_login": "Integrierter Login & Cookies",
+        "guia_secao_login": "Login & Cookies",
         "guia_login_texto": (
             "• Über Zahnrad > Anmelden kannst du dich bei YouTube, Vimeo, TikTok, "
-            "Instagram, X/Twitter oder einer anderen Seite anmelden.\n"
-            "• Unter 'Cookie-Quelle' nutzt Automatisch erkannte Browser und cookies.txt.\n"
-            "• Ein grüner Punkt am Zahnrad zeigt einen gespeicherten Login."
+            "Instagram, X / Twitter oder einer anderen Seite anmelden. Fenster danach schließen.\n"
+            "• Lasse 'Cookie-Quelle' auf Automatisch für automatischen Fallback."
         ),
-        "guia_secao_referer": "Referer-Feld (Vimeo 403)",
+        "guia_secao_referer": "Referer-Feld (nur für Vimeo 403)",
         "guia_referer_texto": (
-            "• Optional: nur nötig, wenn ein eingebettetes Video (z. B. Vimeo) trotz "
-            "Login HTTP 403 Forbidden meldet.\n"
-            "• Füge die Adresse der Seite ein, auf der das Video eingebettet ist."
+            "• Meistens einfach leer lassen.\n"
+            "• Nur ausfüllen, wenn ein eingebettetes Vimeo-Video trotz Login Fehler 403 meldet."
         ),
-        "guia_secao_dicas": "Bearbeitung & Warteschlange",
+        "guia_secao_dicas": "Nützliche Tipps",
         "guia_dicas_texto": (
-            "• Aktiviere 'ProRes 422 HQ konvertieren (AE)' für After-Effects-MOV "
-            "(10-Bit 4:2:2 + 24-Bit PCM-Audio).\n"
+            "• Aktiviere 'ProRes 422 HQ konvertieren (AE)' für After Effects.\n"
             "• Nutze '.txt importieren' oder 'Liste einfügen' für mehrere Links.\n"
             "• Offene Einträge werden beim Schließen automatisch gespeichert.\n"
             "• Mit 'Parallel' (1–8) lädst du mehrere Dateien gleichzeitig."

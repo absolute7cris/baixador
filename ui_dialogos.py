@@ -960,6 +960,7 @@ class DialogosMixin:
         dlg.bind("<Escape>", lambda _e: dlg.destroy())
 
         secoes = (
+            ("guia_secao_passos", "guia_passos_texto"),
             ("guia_secao_atalhos", "guia_atalhos_texto"),
             ("guia_secao_tabela", "guia_tabela_texto"),
             ("guia_secao_login", "guia_login_texto"),

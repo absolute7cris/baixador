@@ -47,9 +47,6 @@ COOKIES_AUTH_VIMEO = {
 COOKIES_AUTH_TIKTOK = {
     "sessionid",
     "sessionid_ss",
-    "sid_tt",
-    "uid_tt",
-    "sid_guard",
 }
 
 COOKIES_AUTH_INSTAGRAM = {
@@ -59,6 +56,18 @@ COOKIES_AUTH_INSTAGRAM = {
 
 COOKIES_AUTH_TWITTER = {
     "auth_token",
+}
+
+_VALORES_COOKIE_VAZIOS = {
+    "",
+    "0",
+    "false",
+    "null",
+    "none",
+    "deleted",
+    "expired",
+    "-",
+    "guest",
 }
 
 DOMINIOS_LOGIN_PADRAO = (
@@ -113,6 +122,16 @@ def _cookie_nao_expirado(valor_exp, agora=None):
     return exp == 0 or exp > agora
 
 
+def _dominio_corresponde(dominio, sufixos):
+    dom = dominio.strip().lower().lstrip(".")
+    return any(dom == suf or dom.endswith("." + suf) for suf in sufixos)
+
+
+def _valor_cookie_real(valor):
+    limpo = str(valor or "").strip().strip('"').strip("'").strip()
+    return bool(limpo) and limpo.lower() not in _VALORES_COOKIE_VAZIOS
+
+
 def detectar_status_login_todos(caminho_cookie=None):
     """Verifica no cookies.txt quais sites suportados possuem cookies ativos (sem expor valores)."""
     resultado = {
@@ -142,29 +161,37 @@ def detectar_status_login_todos(caminho_cookie=None):
                 exp_str = partes[4].strip()
                 nome = partes[5].strip()
                 valor = partes[6].strip()
-                if not nome or not valor:
+                if not nome or not _valor_cookie_real(valor):
                     continue
                 if not _cookie_nao_expirado(exp_str, agora):
                     continue
                 if (
-                    ("youtube.com" in dominio or "google.com" in dominio)
+                    _dominio_corresponde(dominio, ("youtube.com", "google.com"))
                     and nome in COOKIES_AUTH_YOUTUBE
                 ):
                     resultado["youtube"] = True
-                elif "vimeo.com" in dominio and nome in COOKIES_AUTH_VIMEO:
-                    if nome in ("is_logged_in", "has_logged_in") and valor.lower() in (
-                        "0",
-                        "false",
-                    ):
-                        continue
+                elif _dominio_corresponde(dominio, ("vimeo.com",)) and nome in COOKIES_AUTH_VIMEO:
                     resultado["vimeo"] = True
-                elif "tiktok.com" in dominio and nome in COOKIES_AUTH_TIKTOK:
-                    resultado["tiktok"] = True
-                elif "instagram.com" in dominio and nome in COOKIES_AUTH_INSTAGRAM:
-                    resultado["instagram"] = True
                 elif (
-                    ("x.com" in dominio or "twitter.com" in dominio)
+                    _dominio_corresponde(dominio, ("tiktok.com",))
+                    and nome in COOKIES_AUTH_TIKTOK
+                    and len(valor.strip().strip('"')) >= 6
+                ):
+                    resultado["tiktok"] = True
+                elif (
+                    _dominio_corresponde(dominio, ("instagram.com",))
+                    and nome in COOKIES_AUTH_INSTAGRAM
+                ):
+                    limpo = valor.strip().strip('"')
+                    if nome == "ds_user_id":
+                        if limpo.isdigit() and int(limpo) > 0:
+                            resultado["instagram"] = True
+                    elif len(limpo) >= 8:
+                        resultado["instagram"] = True
+                elif (
+                    _dominio_corresponde(dominio, ("x.com", "twitter.com"))
                     and nome in COOKIES_AUTH_TWITTER
+                    and len(valor.strip().strip('"')) >= 6
                 ):
                     resultado["twitter"] = True
                 if all(resultado.values()):

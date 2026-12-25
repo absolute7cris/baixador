@@ -1266,9 +1266,20 @@ class TestBaixadorUtils(unittest.TestCase):
             arq = Path(tmp) / "cookies.txt"
             arq.write_text(
                 "# Netscape HTTP Cookie File\n"
-                f".tiktok.com\tTRUE\t/\tTRUE\t{futuro}\tsessionid\tfake_tt\n"
+                f".tiktok.com\tTRUE\t/\tTRUE\t{futuro}\tsid_guard\tabcdef12345\n"
+                f".fake-tiktok.com\tTRUE\t/\tTRUE\t{futuro}\tsessionid\tfake_tt_long\n"
+                f".instagram.com\tTRUE\t/\tTRUE\t{futuro}\tds_user_id\t0\n"
+                f".instagram.com\tTRUE\t/\tTRUE\t{futuro}\tsessionid\tdeleted\n"
+                f".x.com\tTRUE\t/\tTRUE\t{futuro}\tauth_token\t0\n",
+                encoding="utf-8",
+            )
+            self.assertFalse(any(auth_browser.detectar_status_login_todos(arq).values()))
+
+            arq.write_text(
+                "# Netscape HTTP Cookie File\n"
+                f".tiktok.com\tTRUE\t/\tTRUE\t{futuro}\tsessionid\tfake_tt_real\n"
                 f".instagram.com\tTRUE\t/\tTRUE\t{futuro}\tds_user_id\t12345\n"
-                f".x.com\tTRUE\t/\tTRUE\t{futuro}\tauth_token\tfake_x\n"
+                f".x.com\tTRUE\t/\tTRUE\t{futuro}\tauth_token\tfake_x_token\n"
                 f".exemplo.org\tTRUE\t/\tTRUE\t{futuro}\tpref\tmantido\n",
                 encoding="utf-8",
             )
@@ -1320,9 +1331,9 @@ class TestBaixadorUtils(unittest.TestCase):
                 ui_tema = importlib.import_module("ui_tema")
                 sys.modules.pop("ui_tema", None)
 
-        pts0 = ui_tema.BotaoEngrenagem._pontos_engrenagem(17, 17, 8, 5, dentes=8, angulo_deg=0)
-        pts30 = ui_tema.BotaoEngrenagem._pontos_engrenagem(17, 17, 8, 5, dentes=8, angulo_deg=30)
-        self.assertEqual(len(pts0), 96)
+        pts0 = ui_tema.BotaoEngrenagem._pontos_engrenagem(17, 17, 8, 5, dentes=6, angulo_deg=0)
+        pts30 = ui_tema.BotaoEngrenagem._pontos_engrenagem(17, 17, 8, 5, dentes=6, angulo_deg=30)
+        self.assertEqual(len(pts0), 72)
         self.assertNotEqual(pts0, pts30)
 
 
