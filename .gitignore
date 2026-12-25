@@ -1,0 +1,43 @@
+# Arquivos pessoais e dados locais (NUNCA enviar ao GitHub!)
+cookies.txt
+config.json
+fila_salva.json
+historico.log
+archive.txt
+sessao_login/
+.baixador_tmp/
+Downloads/
+
+# Cache e arquivos temporários do Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Binários externos baixados localmente
+yt-dlp.exe
+ffmpeg.exe
+ffprobe.exe
+aria2c.exe
+*.part
+*.ytdl
+*.temp
+
+# Arquivos compactados, build do PyInstaller e editores
+*.zip
+build/
+dist/
+release/
+*.spec
+Baixador_App/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
