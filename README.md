@@ -54,3 +54,70 @@ A lightweight Python/Tkinter desktop app to download videos, audio, playlists, a
    ```bash
    winget install yt-dlp.yt-dlp Gyan.FFmpeg
    winget install aria2.aria2
+   ```
+3. Install Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Launch the app:
+   - Double-click **`Baixador.pyw`** (no console window), **or**
+   - Run `python main.py` in a terminal.
+5. To build a standalone `Baixador.exe`, double-click **`Gerar_EXE.bat`**.
+
+## How to Use
+
+1. Paste a video, playlist, or photo URL (platform is detected automatically).
+2. Choose the desired mode (video, audio, both, trim section, or PNG photo) or double-click a row in the format table to pick exact streams.
+3. Click **Add to queue** — or use **Import `.txt`** / **Paste list** to queue multiple URLs (lines starting with `#` are ignored).
+4. Adjust **Parallel** downloads if desired and click **Start queue**.
+5. For age-restricted, members-only, or private videos you have access to, use the top **Sign in** button (embedded persistent login) or keep cookie source on **Automatic**.
+
+## Project Structure
+
+```text
+Baixador.pyw                          No-console Windows launcher
+Gerar_EXE.bat                         Builds Baixador.exe with embedded icon and optional shortcuts
+Instalador.iss                        Inno Setup 6 script (builds Baixador_Setup.exe in 5 languages)
+.github/workflows/release-windows.yml Automated Windows build and GitHub Release workflow
+icone.ico                             App icon for shortcuts, window, and taskbar
+main.py                               Entry point (AppUserModelID, DPI scaling, --login-embutido)
+i18n.py                               Translations (pt-BR, en, es, fr, de)
+ui.py                                 Main window orchestrator (Tkinter, language, URL, Referer, login)
+ui_tema.py                            Color palette, ttk styles, and animated BotaoAcao widget
+ui_formatos.py                        Format lookup, stream table, and thumbnail preview card
+ui_fila.py                            Parallel queue runner, atomic persistence, and history logging
+ui_dialogos.py                        Secondary dialogs (errors, playlists, batch import, history)
+auth_browser.py                       Persistent embedded login (WebView2/pywebview) & cookies.txt sync
+downloader.py                         yt-dlp integration, clean filenames, subtitles, cover art
+conversao.py                          MOV ProRes 422 HQ / 24-bit PCM conversion, PNG export, cleanup
+utils.py                              URL validation, .txt parser, cookie helpers, and utilities
+config.py                             Paths (%APPDATA% fallback), acceleration, and config.json
+test_baixador.py                      Unit test suite
+requirements.txt                      Optional Python dependencies
+```
+
+## Tests
+
+```bash
+python -m unittest test_baixador.py
+```
+
+## Privacy
+
+Never commit personal or locally generated files to GitHub:
+- `cookies.txt` (**contains your login sessions — never share it!**)
+- `sessao_login/` (embedded browser session data)
+- `config.json` (local settings and download folder)
+- `fila_salva.json` (local pending queue)
+- `historico.log` (local history)
+- `Downloads/` (downloaded files)
+
+All of these are already ignored by `.gitignore`.
+
+## Legal Notice
+
+Use this application only to download content you have permission to access and save, respecting copyright laws and each platform's terms of service.
+
+## License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
