@@ -10,6 +10,7 @@ from tkinter import messagebox
 
 from config import THUMBNAIL_TAMANHO, opcoes_janela_oculta, tem_ffmpeg
 from downloader import consultar_formatos_link
+from i18n import t
 from ui_tema import (
     FAMILIA_FONTE,
     Image,
@@ -381,7 +382,7 @@ class FormatosMixin:
             self.tabela.delete(item)
         self._definir_entry(self.codigo_video, "")
         self._definir_entry(self.codigo_audio, "")
-        self.plataforma.configure(text="Plataforma: aguardando URL")
+        self.plataforma.configure(text=t("lbl_plataforma_aguardando"))
 
     def carregar_formatos(self):
         link = self.url.get().strip()
@@ -403,10 +404,12 @@ class FormatosMixin:
             return
         self.ocultar_card_info()
         self.limpar_formatos()
-        self.plataforma.configure(text=f"Plataforma: {detectar_plataforma(link)}")
+        self.plataforma.configure(
+            text=t("plataforma_fmt", plataforma=detectar_plataforma(link))
+        )
         self.link_formatos = link
         self._ultima_url_consultada = link
-        self.status.set("Consultando informações e formatos...")
+        self.status.set(t("status_consultando"))
         self.registrar(f"Consultando link: {link}")
         threading.Thread(
             target=consultar_formatos_link,

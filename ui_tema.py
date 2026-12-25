@@ -1,5 +1,6 @@
 """Tema visual, paleta de cores e widget reutilizável BotaoAcao."""
 
+import math
 import os
 import sys
 import tkinter as tk
@@ -318,6 +319,283 @@ class BotaoAcao(tk.Canvas):
             font=self._font,
         )
 
+
+
+class BotaoEngrenagem(tk.Canvas):
+    """Botão de ícone de engrenagem com rotação suave ao passar o mouse."""
+
+    def __init__(
+        self,
+        parent,
+        command=None,
+        fg_color=PALETA["btn_sec"],
+        hover_color=PALETA["btn_sec_hover"],
+        icon_color=PALETA["texto_sec"],
+        icon_hover_color=PALETA["texto"],
+        border_color=PALETA["borda_campo"],
+        border_hover_color="#94a3b8",
+        cor_fundo=PALETA["card"],
+        size=34,
+        radius=8,
+        **kwargs,
+    ):
+        self._comando = command
+        self._cor_fg = fg_color
+        self._cor_hover = hover_color
+        self._cor_icone = icon_color
+        self._cor_icone_hover = icon_hover_color
+        self._cor_borda = border_color
+        self._cor_borda_hover = border_hover_color
+        self._cor_fundo = cor_fundo
+        self._tamanho = size
+        self._raio = radius
+        self._em_hover = False
+        self._pressionado = False
+        self._em_foco = False
+        self._ativo_login = False
+        self._estado = "normal"
+        self._progresso = 0.0
+        self._angulo = 0.0
+        self._anim_id = None
+        self._gear_base_pil = None
+        self._gear_frames_cache = {}
+        self._gear_photo_ref = None
+        super().__init__(
+            parent,
+            width=size,
+            height=size,
+            bg=cor_fundo,
+            bd=0,
+            highlightthickness=0,
+            takefocus=1,
+            cursor="hand2",
+            **kwargs,
+        )
+        self.bind("<Configure>", lambda _e: self.desenhar())
+        self.bind("<Enter>", self._ao_entrar)
+        self.bind("<Leave>", self._ao_sair)
+        self.bind("<ButtonPress-1>", self._ao_pressionar)
+        self.bind("<ButtonRelease-1>", self._ao_clicar)
+        self.bind("<FocusIn>", self._ao_focar)
+        self.bind("<FocusOut>", self._ao_desfocar)
+        self.bind("<Return>", self._ao_ativar_teclado)
+        self.bind("<space>", self._ao_ativar_teclado)
+        self.bind("<Destroy>", lambda _e: self._cancelar_animacao())
+        self.desenhar()
+
+    def _cancelar_animacao(self):
+        if self._anim_id is not None:
+            try:
+                self.after_cancel(self._anim_id)
+            except tk.TclError:
+                pass
+            self._anim_id = None
+
+    def _agendar_animacao(self):
+        if self._anim_id is None:
+            self._anim_id = self.after(16, self._passo_animacao)
+
+    def _passo_animacao(self):
+        self._anim_id = None
+        alvo = 1.0 if (self._em_hover and self._estado == "normal") else 0.0
+        novo = interpolar_hover(self._progresso, alvo, passo=0.14)
+        self._progresso = novo
+        suave = 1.0 - (1.0 - novo) * (1.0 - novo)
+        self._angulo = 60.0 * suave
+        try:
+            self.desenhar()
+            if novo != alvo:
+                self._agendar_animacao()
+        except tk.TclError:
+            pass
+
+    def _ao_entrar(self, _evento):
+        if self._estado != "normal":
+            return
+        self._em_hover = True
+        self._agendar_animacao()
+
+    def _ao_sair(self, _evento):
+        self._em_hover = False
+        self._pressionado = False
+        self._agendar_animacao()
+
+    def _ao_pressionar(self, _evento):
+        if self._estado != "normal":
+            return
+        self._pressionado = True
+        self.desenhar()
+
+    def _ao_clicar(self, evento):
+        estava_pressionado = self._pressionado
+        self._pressionado = False
+        if self._estado != "normal" or self._comando is None:
+            self.desenhar()
+            return
+        self.desenhar()
+        if (
+            estava_pressionado
+            and 0 <= evento.x <= self.winfo_width()
+            and 0 <= evento.y <= self.winfo_height()
+        ):
+            self._comando()
+
+    def _ao_focar(self, _evento):
+        if self._estado == "normal":
+            self._em_foco = True
+            self.desenhar()
+
+    def _ao_desfocar(self, _evento):
+        self._em_foco = False
+        self._pressionado = False
+        self.desenhar()
+
+    def _ao_ativar_teclado(self, _evento):
+        if self._estado == "normal" and self._comando is not None:
+            self._comando()
+            return "break"
+
+    def definir_login_ativo(self, ativo):
+        novo = bool(ativo)
+        if self._ativo_login != novo:
+            self._ativo_login = novo
+            self.desenhar()
+
+    def configure(self, **kwargs):
+        if "cor_fundo" in kwargs:
+            self._cor_fundo = kwargs.pop("cor_fundo")
+            kwargs["bg"] = self._cor_fundo
+        if "fg_color" in kwargs:
+            self._cor_fg = kwargs.pop("fg_color")
+        if "hover_color" in kwargs:
+            self._cor_hover = kwargs.pop("hover_color")
+        if "icon_color" in kwargs:
+            self._cor_icone = kwargs.pop("icon_color")
+            self._gear_frames_cache.clear()
+        if "icon_hover_color" in kwargs:
+            self._cor_icone_hover = kwargs.pop("icon_hover_color")
+            self._gear_frames_cache.clear()
+        if "border_color" in kwargs:
+            self._cor_borda = kwargs.pop("border_color")
+        if "border_hover_color" in kwargs:
+            self._cor_borda_hover = kwargs.pop("border_hover_color")
+        if "state" in kwargs:
+            self._estado = kwargs.pop("state")
+            self.configure(cursor="hand2" if self._estado == "normal" else "arrow")
+        if kwargs:
+            super().configure(**kwargs)
+        self.desenhar()
+
+    config = configure
+
+    @staticmethod
+    def _pontos_engrenagem(cx, cy, r_ext, r_int, dentes=8, angulo_deg=0.0):
+        pontos = []
+        base = math.radians(angulo_deg)
+        passo = (2.0 * math.pi) / dentes
+        for i in range(dentes):
+            a0 = base + i * passo
+            for frac, raio in (
+                (0.00, r_int),
+                (0.18, r_int),
+                (0.28, r_ext),
+                (0.50, r_ext),
+                (0.60, r_int),
+                (0.78, r_int),
+            ):
+                ang = a0 + passo * frac
+                pontos.append(cx + raio * math.cos(ang))
+                pontos.append(cy + raio * math.sin(ang))
+        return pontos
+
+    def _obter_imagem_engrenagem(self, cor_hex, angulo_deg, tam_px=18):
+        if not PIL_DISPONIVEL or Image is None or ImageDraw is None or ImageTk is None:
+            return None
+        ang_q = int(round(angulo_deg / 3.0) * 3) % 45
+        chave = (cor_hex, ang_q, tam_px)
+        if chave in self._gear_frames_cache:
+            return self._gear_frames_cache[chave]
+        escala = 6
+        lado = tam_px * escala
+        cx = cy = lado / 2.0
+        img = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        pts = self._pontos_engrenagem(
+            cx,
+            cy,
+            r_ext=lado * 0.44,
+            r_int=lado * 0.31,
+            dentes=8,
+            angulo_deg=ang_q,
+        )
+        pares = [(pts[i], pts[i + 1]) for i in range(0, len(pts), 2)]
+        cor_rgb = tuple(int(cor_hex.lstrip("#")[j : j + 2], 16) for j in (0, 2, 4)) + (255,)
+        draw.polygon(pares, fill=cor_rgb)
+        r_furo = lado * 0.165
+        draw.ellipse((cx - r_furo, cy - r_furo, cx + r_furo, cy + r_furo), fill=(0, 0, 0, 0))
+        reduzida = img.resize((tam_px, tam_px), REAMOSTRAGEM_LANCZOS)
+        foto = ImageTk.PhotoImage(reduzida)
+        if len(self._gear_frames_cache) > 64:
+            self._gear_frames_cache.clear()
+        self._gear_frames_cache[chave] = foto
+        return foto
+
+    def desenhar(self):
+        largura = self.winfo_width()
+        altura = self.winfo_height()
+        if largura < 6 or altura < 6:
+            largura = altura = self._tamanho
+        self.delete("all")
+        p = self._progresso
+        suave = 1.0 - (1.0 - p) * (1.0 - p)
+        cor_base = misturar_cores(self._cor_fg, self._cor_hover, suave)
+        cor_borda = misturar_cores(self._cor_borda, self._cor_borda_hover, suave)
+        cor_icone = misturar_cores(self._cor_icone, self._cor_icone_hover, suave)
+        pad = 2.0 + (0.6 if self._pressionado else -0.4 * suave)
+        x1 = max(1.0, pad)
+        y1 = max(1.0, pad)
+        x2 = max(x1 + 4, largura - x1)
+        y2 = max(y1 + 4, altura - y1)
+        r = min(self._raio, (x2 - x1) / 2, (y2 - y1) / 2)
+        pontos = _pontos_retangulo_arredondado(x1, y1, x2, y2, r)
+        if self._em_foco and self._estado == "normal":
+            cor_borda = "#0284c7"
+            larg_borda = 2
+        else:
+            larg_borda = 1
+        self.create_polygon(
+            pontos,
+            smooth=True,
+            fill=cor_base,
+            outline=cor_borda,
+            width=larg_borda,
+        )
+        cx = largura / 2.0
+        cy = altura / 2.0 + (0.5 if self._pressionado else 0.0)
+        foto = self._obter_imagem_engrenagem(cor_icone, self._angulo, tam_px=18)
+        if foto is not None:
+            self._gear_photo_ref = foto
+            self.create_image(cx, cy, image=foto, anchor="center")
+        else:
+            pts = self._pontos_engrenagem(
+                cx, cy, r_ext=7.6, r_int=5.3, dentes=8, angulo_deg=self._angulo
+            )
+            self.create_polygon(pts, fill=cor_icone, outline="")
+            self.create_oval(
+                cx - 2.9, cy - 2.9, cx + 2.9, cy + 2.9, fill=cor_base, outline=""
+            )
+        if self._ativo_login:
+            dx = x2 - 4.0
+            dy = y1 + 4.0
+            self.create_oval(
+                dx - 4.0,
+                dy - 4.0,
+                dx + 4.0,
+                dy + 4.0,
+                fill=PALETA["primario"],
+                outline=cor_base,
+                width=1.5,
+            )
 
 
 class TemaMixin:

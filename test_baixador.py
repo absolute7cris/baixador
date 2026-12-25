@@ -1257,6 +1257,74 @@ class TestBaixadorUtils(unittest.TestCase):
                 achado = config.obter_pasta_dados(pasta_ro)
             self.assertEqual(achado, pasta_appdata / "Baixador")
 
+    def test_detectar_status_login_todos_novos_sites(self):
+        import time
+        import auth_browser  # noqa: E402
+
+        futuro = int(time.time()) + 86400
+        with tempfile.TemporaryDirectory() as tmp:
+            arq = Path(tmp) / "cookies.txt"
+            arq.write_text(
+                "# Netscape HTTP Cookie File\n"
+                f".tiktok.com\tTRUE\t/\tTRUE\t{futuro}\tsessionid\tfake_tt\n"
+                f".instagram.com\tTRUE\t/\tTRUE\t{futuro}\tds_user_id\t12345\n"
+                f".x.com\tTRUE\t/\tTRUE\t{futuro}\tauth_token\tfake_x\n"
+                f".exemplo.org\tTRUE\t/\tTRUE\t{futuro}\tpref\tmantido\n",
+                encoding="utf-8",
+            )
+            status = auth_browser.detectar_status_login_todos(arq)
+            self.assertTrue(status["tiktok"])
+            self.assertTrue(status["instagram"])
+            self.assertTrue(status["twitter"])
+            self.assertFalse(status["youtube"])
+            self.assertFalse(status["vimeo"])
+            self.assertTrue(auth_browser.remover_cookies_sites(arq))
+            status_pos = auth_browser.detectar_status_login_todos(arq)
+            self.assertFalse(any(status_pos.values()))
+            self.assertIn(".exemplo.org", arq.read_text(encoding="utf-8"))
+
+    def test_cookie_origem_i18n_e_engrenagem(self):
+        import types
+        from unittest.mock import patch
+        import i18n  # noqa: E402
+
+        anterior = i18n.obter_idioma()
+        try:
+            i18n.definir_idioma("en")
+            self.assertEqual(i18n.t("cookie_auto"), "Automatic (recommended)")
+            self.assertEqual(i18n.t("menu_como_mexer"), "How to use")
+            i18n.definir_idioma("fr")
+            self.assertEqual(i18n.t("cookie_auto"), "Automatique (recommandé)")
+            i18n.definir_idioma("de")
+            self.assertEqual(i18n.t("cookie_auto"), "Automatisch (empfohlen)")
+        finally:
+            i18n.definir_idioma(anterior)
+
+        try:
+            import ui_tema  # noqa: E402
+        except ImportError:
+            tk_stub = types.ModuleType("tkinter")
+            tk_stub.Canvas = object
+            tk_stub.PhotoImage = object
+            tk_stub.TclError = Exception
+            tk_font = types.ModuleType("tkinter.font")
+            tk_ttk = types.ModuleType("tkinter.ttk")
+            tk_stub.font = tk_font
+            tk_stub.ttk = tk_ttk
+            with patch.dict(
+                sys.modules,
+                {"tkinter": tk_stub, "tkinter.font": tk_font, "tkinter.ttk": tk_ttk},
+            ):
+                import importlib
+                sys.modules.pop("ui_tema", None)
+                ui_tema = importlib.import_module("ui_tema")
+                sys.modules.pop("ui_tema", None)
+
+        pts0 = ui_tema.BotaoEngrenagem._pontos_engrenagem(17, 17, 8, 5, dentes=8, angulo_deg=0)
+        pts30 = ui_tema.BotaoEngrenagem._pontos_engrenagem(17, 17, 8, 5, dentes=8, angulo_deg=30)
+        self.assertEqual(len(pts0), 96)
+        self.assertNotEqual(pts0, pts30)
+
 
 if __name__ == "__main__":
     unittest.main()

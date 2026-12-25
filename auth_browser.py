@@ -21,6 +21,9 @@ except ImportError:
 SITES_LOGIN = {
     "youtube": ("YouTube", "https://www.youtube.com/"),
     "vimeo": ("Vimeo", "https://vimeo.com/log_in"),
+    "tiktok": ("TikTok", "https://www.tiktok.com/login"),
+    "instagram": ("Instagram", "https://www.instagram.com/accounts/login/"),
+    "twitter": ("X / Twitter", "https://x.com/i/flow/login"),
 }
 
 COOKIES_AUTH_YOUTUBE = {
@@ -41,7 +44,32 @@ COOKIES_AUTH_VIMEO = {
     "vimeo_session",
 }
 
-DOMINIOS_LOGIN_PADRAO = ("youtube.com", "google.com", "vimeo.com")
+COOKIES_AUTH_TIKTOK = {
+    "sessionid",
+    "sessionid_ss",
+    "sid_tt",
+    "uid_tt",
+    "sid_guard",
+}
+
+COOKIES_AUTH_INSTAGRAM = {
+    "sessionid",
+    "ds_user_id",
+}
+
+COOKIES_AUTH_TWITTER = {
+    "auth_token",
+}
+
+DOMINIOS_LOGIN_PADRAO = (
+    "youtube.com",
+    "google.com",
+    "vimeo.com",
+    "tiktok.com",
+    "instagram.com",
+    "x.com",
+    "twitter.com",
+)
 
 
 def tem_sessao_salva(pasta_sessao=None):
@@ -85,9 +113,15 @@ def _cookie_nao_expirado(valor_exp, agora=None):
     return exp == 0 or exp > agora
 
 
-def detectar_status_login(caminho_cookie=None):
-    """Verifica no cookies.txt se há cookies de sessão ativos (sem expor valores)."""
-    resultado = {"youtube": False, "vimeo": False}
+def detectar_status_login_todos(caminho_cookie=None):
+    """Verifica no cookies.txt quais sites suportados possuem cookies ativos (sem expor valores)."""
+    resultado = {
+        "youtube": False,
+        "vimeo": False,
+        "tiktok": False,
+        "instagram": False,
+        "twitter": False,
+    }
     try:
         alvo = Path(caminho_cookie) if caminho_cookie is not None else resolver_arquivo_cookie()
     except OSError:
@@ -124,11 +158,26 @@ def detectar_status_login(caminho_cookie=None):
                     ):
                         continue
                     resultado["vimeo"] = True
-                if resultado["youtube"] and resultado["vimeo"]:
+                elif "tiktok.com" in dominio and nome in COOKIES_AUTH_TIKTOK:
+                    resultado["tiktok"] = True
+                elif "instagram.com" in dominio and nome in COOKIES_AUTH_INSTAGRAM:
+                    resultado["instagram"] = True
+                elif (
+                    ("x.com" in dominio or "twitter.com" in dominio)
+                    and nome in COOKIES_AUTH_TWITTER
+                ):
+                    resultado["twitter"] = True
+                if all(resultado.values()):
                     break
     except OSError:
         return resultado
     return resultado
+
+
+def detectar_status_login(caminho_cookie=None):
+    """Verifica no cookies.txt se há cookies de sessão ativos de YouTube/Vimeo (sem expor valores)."""
+    completo = detectar_status_login_todos(caminho_cookie)
+    return {"youtube": completo["youtube"], "vimeo": completo["vimeo"]}
 
 
 def remover_cookies_sites(caminho_arquivo=None, dominios=DOMINIOS_LOGIN_PADRAO):

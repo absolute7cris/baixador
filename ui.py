@@ -23,7 +23,7 @@ except ImportError:
 from auth_browser import (
     SITES_LOGIN,
     TEM_WEBVIEW,
-    detectar_status_login,
+    detectar_status_login_todos,
     limpar_sessao_login,
     remover_cookies_sites,
     tem_sessao_salva,
@@ -63,6 +63,7 @@ from ui_fila import FilaMixin
 from ui_formatos import FormatosMixin
 from ui_tema import (
     BotaoAcao,
+    BotaoEngrenagem,
     FAMILIA_FONTE,
     FAMILIA_MONO,
     PALETA,
@@ -394,51 +395,6 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
 
         acoes_topo = ttk.Frame(topo_conteudo, style="Card.TFrame")
         acoes_topo.pack(side="right")
-        self.combo_idioma = ttk.Combobox(
-            acoes_topo,
-            state="readonly",
-            width=10,
-            textvariable=self.idioma_var,
-            values=[rot for _, rot in IDIOMAS],
-        )
-        self.combo_idioma.pack(side="left", padx=(0, 6))
-        self.combo_idioma.bind(
-            "<<ComboboxSelected>>", lambda _e: self._ao_alterar_idioma()
-        )
-        self.btn_login = BotaoAcao(
-            acoes_topo,
-            text=t("btn_login"),
-            command=self.abrir_menu_login,
-            fg_color=PALETA["btn_sec"],
-            hover_color=PALETA["btn_sec_hover"],
-            text_color=PALETA["texto"],
-            border_color=PALETA["borda_campo"],
-            border_hover_color="#94a3b8",
-            cor_fundo=PALETA["card"],
-            font=(FAMILIA_FONTE, 9),
-            height=34,
-            radius=8,
-            padding_x=22,
-            min_width=70,
-        )
-        self.btn_login.pack(side="left", padx=(4, 0))
-        self.btn_atualizar_ytdlp = BotaoAcao(
-            acoes_topo,
-            text=t("btn_atualizar"),
-            command=self.atualizar_ytdlp,
-            fg_color=PALETA["btn_sec"],
-            hover_color=PALETA["btn_sec_hover"],
-            text_color=PALETA["texto"],
-            border_color=PALETA["borda_campo"],
-            border_hover_color="#94a3b8",
-            cor_fundo=PALETA["card"],
-            font=(FAMILIA_FONTE, 9),
-            height=34,
-            radius=8,
-            padding_x=24,
-            min_width=108,
-        )
-        self.btn_atualizar_ytdlp.pack(side="left", padx=(4, 0))
         self._botoes_topo = {}
         for chave, cmd in (
             ("btn_historico", self.abrir_historico),
@@ -463,6 +419,20 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             )
             btn.pack(side="left", padx=(4, 0))
             self._botoes_topo[chave] = btn
+        self.btn_config = BotaoEngrenagem(
+            acoes_topo,
+            command=self.abrir_menu_config,
+            fg_color=PALETA["btn_sec"],
+            hover_color=PALETA["btn_sec_hover"],
+            icon_color=PALETA["texto_sec"],
+            icon_hover_color=PALETA["texto"],
+            border_color=PALETA["borda_campo"],
+            border_hover_color="#94a3b8",
+            cor_fundo=PALETA["card"],
+            size=34,
+            radius=8,
+        )
+        self.btn_config.pack(side="left", padx=(6, 0))
 
         # Área principal
         principal = ttk.Frame(self.janela, padding=(16, 10, 16, 12))
@@ -667,10 +637,12 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         self.combo_origem_cookies = ttk.Combobox(
             linha_cookie_esq,
             state="readonly",
-            width=24,
-            values=[rotulo for _, rotulo in OPCOES_ORIGEM_COOKIES],
+            width=26,
+            values=self._valores_origem_cookies_i18n(),
         )
-        self.combo_origem_cookies.set(rotulo_origem_cookies(self._origem_cookies_ativa))
+        self.combo_origem_cookies.set(
+            self._rotulo_origem_cookie_i18n(self._origem_cookies_ativa)
+        )
         self.combo_origem_cookies.pack(side="left")
         self.combo_origem_cookies.bind(
             "<<ComboboxSelected>>", lambda _e: self._ao_alterar_origem_cookies()
@@ -681,12 +653,6 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             style="SubTitle.TLabel",
         )
         self.lbl_fallback_cookies.pack(side="left", padx=(8, 0))
-        self.lbl_dica_tabela = ttk.Label(
-            linha_cookie_cfg,
-            text=t("lbl_dica_tabela"),
-            style="SubTitle.TLabel",
-        )
-        self.lbl_dica_tabela.pack(side="right", padx=(8, 0))
 
         linha_extras = ttk.Frame(sec_fmt, style="Card.TFrame")
         linha_extras.grid(row=3, column=0, sticky="ew", pady=(0, 6))
@@ -723,12 +689,6 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             style="Card.TCheckbutton",
         )
         self.chk_capa.pack(side="left", padx=(14, 0))
-        self.lbl_atalhos = ttk.Label(
-            linha_extras,
-            text=t("lbl_atalhos"),
-            style="SubTitle.TLabel",
-        )
-        self.lbl_atalhos.pack(side="right", padx=(8, 0))
 
         tabela_frame = ttk.Frame(sec_fmt, style="Card.TFrame")
         tabela_frame.grid(row=4, column=0, sticky="nsew")
@@ -956,19 +916,41 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             except Exception as erro:
                 self.registrar(f"Aviso: drag-and-drop indisponível: {erro}")
 
+    @staticmethod
+    def _rotulo_origem_cookie_i18n(codigo):
+        if codigo == "auto":
+            return t("cookie_auto")
+        if codigo == "arquivo":
+            return t("cookie_arquivo")
+        return rotulo_origem_cookies(codigo)
+
+    def _valores_origem_cookies_i18n(self):
+        return [self._rotulo_origem_cookie_i18n(cod) for cod, _ in OPCOES_ORIGEM_COOKIES]
+
     def _ao_alterar_origem_cookies(self):
         rotulo_sel = self.combo_origem_cookies.get()
         codigo = next(
-            (cod for cod, rot in OPCOES_ORIGEM_COOKIES if rot == rotulo_sel),
-            "auto",
+            (
+                cod
+                for cod, _ in OPCOES_ORIGEM_COOKIES
+                if self._rotulo_origem_cookie_i18n(cod) == rotulo_sel
+            ),
+            None,
         )
+        if codigo is None:
+            codigo = next(
+                (cod for cod, rot in OPCOES_ORIGEM_COOKIES if rot == rotulo_sel),
+                "auto",
+            )
         self.origem_cookies.set(codigo)
         self._origem_cookies_ativa = codigo
         limpar_cache_cookie_ok()
         self._cookies_auto_por_link.clear()
         self.salvar_config()
         self.atualizar_botao_login()
-        self.registrar(f"Origem dos cookies definida para: {rotulo_origem_cookies(codigo)}.")
+        self.registrar(
+            f"Origem dos cookies definida para: {self._rotulo_origem_cookie_i18n(codigo)}."
+        )
 
     @staticmethod
     def _definir_entry(entry, valor):
@@ -1420,13 +1402,17 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         }
         salvar_config(dados)
 
-    def _ao_alterar_idioma(self):
-        novo = codigo_por_rotulo(self.idioma_var.get())
+    def _selecionar_idioma_codigo(self, codigo):
+        novo = normalizar_idioma(codigo)
         definir_idioma(novo)
         self.idioma_var.set(rotulo_idioma(novo))
         self.aplicar_idioma_ui()
         self.atualizar_botao_login()
         self.salvar_config()
+
+    def _ao_alterar_idioma(self):
+        novo = codigo_por_rotulo(self.idioma_var.get())
+        self._selecionar_idioma_codigo(novo)
 
     def aplicar_idioma_ui(self):
         self.janela.title(t("app_titulo"))
@@ -1439,8 +1425,14 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             btn.configure(text=t(chave))
         if hasattr(self, "lbl_url_titulo"):
             self.lbl_url_titulo.configure(text=t("lbl_url_titulo"))
-        if hasattr(self, "plataforma") and not self.url.get().strip():
-            self.plataforma.configure(text=t("lbl_plataforma_aguardando"))
+        if hasattr(self, "plataforma"):
+            link_atual = self.url.get().strip() if hasattr(self, "url") else ""
+            if link_atual:
+                self.plataforma.configure(
+                    text=t("plataforma_fmt", plataforma=detectar_plataforma(link_atual))
+                )
+            else:
+                self.plataforma.configure(text=t("lbl_plataforma_aguardando"))
         if hasattr(self, "btn_colar_url"):
             self.btn_colar_url.configure(text=t("btn_colar"))
         if hasattr(self, "btn_limpar_url"):
@@ -1467,18 +1459,21 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             chk.configure(text=t(chave))
         if hasattr(self, "lbl_origem_cookies"):
             self.lbl_origem_cookies.configure(text=t("lbl_origem_cookies"))
+        if hasattr(self, "combo_origem_cookies"):
+            self.combo_origem_cookies.configure(
+                values=self._valores_origem_cookies_i18n()
+            )
+            self.combo_origem_cookies.set(
+                self._rotulo_origem_cookie_i18n(self._origem_cookies_ativa)
+            )
         if hasattr(self, "lbl_fallback_cookies"):
             self.lbl_fallback_cookies.configure(text=t("lbl_fallback_cookies"))
-        if hasattr(self, "lbl_dica_tabela"):
-            self.lbl_dica_tabela.configure(text=t("lbl_dica_tabela"))
         if hasattr(self, "lbl_formato_audio"):
             self.lbl_formato_audio.configure(text=t("lbl_formato_audio"))
         if hasattr(self, "chk_legendas"):
             self.chk_legendas.configure(text=t("chk_legendas"))
         if hasattr(self, "chk_capa"):
             self.chk_capa.configure(text=t("chk_capa"))
-        if hasattr(self, "lbl_atalhos"):
-            self.lbl_atalhos.configure(text=t("lbl_atalhos"))
         if hasattr(self, "tabela"):
             for col, ch in (
                 ("codigo", "col_codigo"),
@@ -1512,6 +1507,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                 ("link", "col_link"),
             ):
                 self.lista.heading(col, text=t(ch))
+            self.atualizar_lista()
         if hasattr(self, "iniciar"):
             self.iniciar.configure(
                 text=t("btn_retomar") if self.pausado else t("btn_iniciar")
@@ -1633,9 +1629,9 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         self.atualizacao_ativa = True
         if hasattr(self, "btn_atualizar_ytdlp"):
             self.btn_atualizar_ytdlp.configure(
-                state="disabled", text="Atualizando..."
+                state="disabled", text=t("btn_atualizando")
             )
-        self.status.set("Atualizando yt-dlp...")
+        self.status.set(t("status_atualizando_ytdlp"))
         threading.Thread(
             target=atualizar_ytdlp_manual, args=(self,), daemon=True
         ).start()
@@ -1647,13 +1643,16 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             self.iniciar_fila()
 
     def atualizar_botao_login(self):
+        status = detectar_status_login_todos()
+        algum_logado = any(status.values())
+        if hasattr(self, "btn_config"):
+            self.btn_config.definir_login_ativo(algum_logado)
         if not hasattr(self, "btn_login"):
             return
         if self.login_ativo:
             self.btn_login.configure(state="disabled", text=t("btn_login_abrindo"))
             return
-        status = detectar_status_login()
-        if status.get("youtube") or status.get("vimeo"):
+        if algum_logado:
             self.btn_login.configure(
                 state="normal",
                 text=t("btn_logado"),
@@ -1701,35 +1700,80 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         finally:
             self._proc_login = None
 
-    def abrir_menu_login(self):
-        status = detectar_status_login()
-        label_yt = t("menu_yt_logado") if status.get("youtube") else t("menu_yt_entrar")
-        label_vm = t("menu_vm_logado") if status.get("vimeo") else t("menu_vm_entrar")
-        tem_algo = bool(
-            tem_sessao_salva() or status.get("youtube") or status.get("vimeo")
-        )
-        menu = tk.Menu(self.janela, tearoff=0)
-        menu.add_command(
-            label=label_yt,
-            command=lambda: self.iniciar_login_embutido("youtube"),
-        )
-        menu.add_command(
-            label=label_vm,
-            command=lambda: self.iniciar_login_embutido("vimeo"),
-        )
+    def _popular_menu_login(self, menu):
+        status = detectar_status_login_todos()
+        for chave, (nome_site, _url_site) in SITES_LOGIN.items():
+            rotulo = (
+                t("menu_site_logado", site=nome_site)
+                if status.get(chave)
+                else t("menu_site_entrar", site=nome_site)
+            )
+            menu.add_command(
+                label=rotulo,
+                command=lambda alvo=chave: self.iniciar_login_embutido(alvo),
+            )
         menu.add_command(
             label=t("menu_outro_site"),
             command=self._login_outro_site,
         )
+        tem_algo = bool(tem_sessao_salva() or any(status.values()))
         menu.add_separator()
         menu.add_command(
             label=t("menu_sair_login") if tem_algo else t("menu_sem_login"),
             state="normal" if tem_algo else "disabled",
             command=self._limpar_login_salvo,
         )
+
+    def abrir_menu_config(self):
+        menu = tk.Menu(self.janela, tearoff=0)
+
+        submenu_login = tk.Menu(menu, tearoff=0)
+        self._popular_menu_login(submenu_login)
+        menu.add_cascade(label=t("menu_login"), menu=submenu_login)
+
+        submenu_idioma = tk.Menu(menu, tearoff=0)
+        idioma_atual = obter_idioma()
+        for cod, rot in IDIOMAS:
+            prefixo = "● " if cod == idioma_atual else "   "
+            submenu_idioma.add_command(
+                label=f"{prefixo}{rot}",
+                command=lambda c=cod: self._selecionar_idioma_codigo(c),
+            )
+        menu.add_cascade(label=t("menu_idioma"), menu=submenu_idioma)
+
+        menu.add_separator()
+        menu.add_command(
+            label=t("btn_atualizando") if self.atualizacao_ativa else t("btn_atualizar"),
+            state="disabled" if self.atualizacao_ativa else "normal",
+            command=self.atualizar_ytdlp,
+        )
+        menu.add_command(
+            label=t("btn_historico"),
+            command=self.abrir_historico,
+        )
+        menu.add_separator()
+        menu.add_command(
+            label=t("menu_como_mexer"),
+            command=self.abrir_como_mexer,
+        )
+
+        ancora = self.btn_config if hasattr(self, "btn_config") else self.janela
         try:
-            x = self.btn_login.winfo_rootx()
-            y = self.btn_login.winfo_rooty() + self.btn_login.winfo_height() + 2
+            x = ancora.winfo_rootx() + ancora.winfo_width() - 180
+            if x < 0:
+                x = ancora.winfo_rootx()
+            y = ancora.winfo_rooty() + ancora.winfo_height() + 4
+            menu.tk_popup(x, y)
+        finally:
+            menu.grab_release()
+
+    def abrir_menu_login(self):
+        menu = tk.Menu(self.janela, tearoff=0)
+        self._popular_menu_login(menu)
+        ancora = self.btn_login if hasattr(self, "btn_login") else getattr(self, "btn_config", self.janela)
+        try:
+            x = ancora.winfo_rootx()
+            y = ancora.winfo_rooty() + ancora.winfo_height() + 2
             menu.tk_popup(x, y)
         finally:
             menu.grab_release()
@@ -1765,8 +1809,8 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         limpar_cache_cookie_ok()
         self.atualizar_botao_login()
         if ok_sessao and ok_cookies:
-            self.registrar("Sessão do login embutido e cookies de YouTube/Vimeo removidos.")
-            self.status.set("Login salvo removido")
+            self.registrar("Sessão do login embutido e cookies de login removidos.")
+            self.status.set(t("status_login_removido"))
         else:
             messagebox.showwarning(
                 "Aviso",
@@ -1793,8 +1837,9 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             return
         url_alvo = SITES_LOGIN[alvo][1] if alvo in SITES_LOGIN else alvo
         self.login_ativo = True
-        self.btn_login.configure(state="disabled", text="Login...")
-        self.status.set("Janela de login aberta (feche ao concluir)...")
+        if hasattr(self, "btn_login"):
+            self.btn_login.configure(state="disabled", text=t("btn_login_abrindo"))
+        self.status.set(t("status_login_aberto"))
         self.registrar(f"Abrindo login embutido: {url_alvo}")
 
         def executar():
@@ -1886,12 +1931,12 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                     self._interromper_atualizacao = False
                     if hasattr(self, "btn_atualizar_ytdlp"):
                         self.btn_atualizar_ytdlp.configure(
-                            state="normal", text="Atualizar yt-dlp"
+                            state="normal", text=t("btn_atualizar")
                         )
                     self.status.set(
-                        "Erro ao atualizar yt-dlp"
+                        t("status_ytdlp_erro")
                         if eh_erro_up
-                        else "yt-dlp verificado/atualizado"
+                        else t("status_ytdlp_ok")
                     )
                     if self._iniciar_apos_atualizacao and not self._fechando:
                         self._iniciar_apos_atualizacao = False
@@ -1923,35 +1968,36 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                     self.atualizar_botao_login()
                     if cod_login == 0:
                         limpar_cache_cookie_ok()
-                        status_ck = detectar_status_login()
-                        if status_ck.get("youtube") or status_ck.get("vimeo"):
+                        status_ck = detectar_status_login_todos()
+                        if any(status_ck.values()):
                             self.cookies.set(True)
                             self._origem_cookies_ativa = "arquivo"
                             self.origem_cookies.set("arquivo")
                             if hasattr(self, "combo_origem_cookies"):
-                                self.combo_origem_cookies.set(rotulo_origem_cookies("arquivo"))
+                                self.combo_origem_cookies.set(
+                                    self._rotulo_origem_cookie_i18n("arquivo")
+                                )
                             self.salvar_config()
-                            self.status.set("Login salvo e ativo (cookies.txt atualizado)!")
+                            self.status.set(t("status_login_salvo"))
                             self.registrar("Login embutido salvo em sessao_login/ e cookies.txt atualizado.")
                             self.janela.after(
                                 0,
                                 lambda: messagebox.showinfo(
-                                    "Login salvo",
-                                    "Seu login ficou salvo e o cookies.txt foi atualizado automaticamente.\n"
-                                    "O botão agora mostra '✓ Logado' e a opção 'Cookies' já foi ativada.",
+                                    t("menu_login"),
+                                    t("status_login_salvo"),
                                     parent=self.janela,
                                 ),
                             )
                         else:
-                            self.status.set("Janela de login fechada (sem sessão ativa detectada)")
+                            self.status.set(t("status_login_sem_sessao"))
                             self.registrar(
-                                "Janela de login fechada; cookies capturados, mas nenhum login ativo do YouTube/Vimeo foi identificado."
+                                "Janela de login fechada; cookies capturados, mas nenhum login ativo foi identificado."
                             )
                     elif cod_login == 1:
-                        self.status.set("Login fechado sem novos cookies")
+                        self.status.set(t("status_login_fechado"))
                         self.registrar("Janela de login fechada sem novos cookies detectados.")
                     else:
-                        self.status.set("Falha ao abrir login embutido")
+                        self.status.set(t("status_login_erro"))
                         self.registrar(f"Erro no login embutido: {info_login}")
                 elif tipo == "playlist":
                     link, titulo_playlist, entries = valor
@@ -1998,7 +2044,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                     self.atualizar_lista()
                     self.salvar_fila_disco()
                     if self.pausado:
-                        self.iniciar.configure(state="normal", text="Retomar fila")
+                        self.iniciar.configure(state="normal", text=t("btn_retomar"))
                         self.pausar.configure(state="disabled")
                         self.cancelar.configure(state="normal")
                 elif tipo == "fim":
@@ -2052,7 +2098,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                             )
                             self.emitir_notificacao_conclusao()
                         else:
-                            self.status.set("Pronto")
+                            self.status.set(t("status_pronto_curto"))
                     self.atualizar_lista()
                     self.salvar_fila_disco()
                     tem_pendentes = any(
@@ -2060,9 +2106,9 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                     )
                     self.iniciar.configure(state="normal")
                     self.iniciar.configure(
-                        text="Retomar fila"
+                        text=t("btn_retomar")
                         if (pausado and tem_pendentes)
-                        else "Iniciar fila"
+                        else t("btn_iniciar")
                     )
                     self.pausar.configure(state="disabled")
                     self.cancelar.configure(state="disabled")

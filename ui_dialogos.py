@@ -13,6 +13,7 @@ from config import (
     FORMATO_AUDIO_ORIGINAL,
     FORMATO_VIDEO_AUDIO_ORIGINAL,
 )
+from i18n import t
 from ui_tema import BotaoAcao, FAMILIA_FONTE, FAMILIA_MONO, PALETA, PIL_DISPONIVEL
 from utils import (
     abrir_no_sistema,
@@ -872,4 +873,127 @@ class DialogosMixin:
                 self.janela.bell()
         except Exception as erro:
             self.registrar(f"Aviso: notificação de conclusão falhou: {erro}")
+
+    def abrir_como_mexer(self):
+        dlg = tk.Toplevel(self.janela)
+        dlg.title(t("guia_titulo"))
+        dlg.configure(background=PALETA["bg"])
+        dlg.geometry("600x560")
+        dlg.minsize(480, 400)
+        dlg.transient(self.janela)
+        if self._icones_app:
+            try:
+                dlg.iconphoto(False, *self._icones_app)
+            except tk.TclError:
+                pass
+        if os.name == "nt" and self._caminho_ico.exists():
+            dlg.after(40, lambda: self._aplicar_icone_windows(dlg))
+
+        topo = tk.Frame(dlg, bg=PALETA["card"], bd=0)
+        topo.pack(side="top", fill="x")
+        tk.Frame(dlg, bg=PALETA["borda"], height=1).pack(side="top", fill="x")
+        topo_in = tk.Frame(topo, bg=PALETA["card"], padx=18, pady=12)
+        topo_in.pack(fill="x")
+        tk.Label(
+            topo_in,
+            text=t("guia_titulo"),
+            font=(FAMILIA_FONTE, 12, "bold"),
+            bg=PALETA["card"],
+            fg=PALETA["texto"],
+            anchor="w",
+        ).pack(anchor="w")
+        tk.Label(
+            topo_in,
+            text=t("guia_subtitulo"),
+            font=(FAMILIA_FONTE, 9),
+            bg=PALETA["card"],
+            fg=PALETA["texto_sec"],
+            anchor="w",
+        ).pack(anchor="w", pady=(2, 0))
+
+        rodape = tk.Frame(dlg, bg=PALETA["card"], padx=18, pady=10)
+        rodape.pack(side="bottom", fill="x")
+        tk.Frame(dlg, bg=PALETA["borda"], height=1).pack(side="bottom", fill="x")
+        btn_fechar = BotaoAcao(
+            rodape,
+            text=t("btn_fechar"),
+            command=dlg.destroy,
+            fg_color=PALETA["primario"],
+            hover_color=PALETA["primario_hover"],
+            cor_fundo=PALETA["card"],
+            height=34,
+            min_width=92,
+        )
+        btn_fechar.pack(side="right")
+
+        area = tk.Frame(dlg, bg=PALETA["bg"])
+        area.pack(fill="both", expand=True, padx=14, pady=12)
+        canvas = tk.Canvas(area, bg=PALETA["bg"], bd=0, highlightthickness=0)
+        scroll = ttk.Scrollbar(area, orient="vertical", command=canvas.yview)
+        conteudo = tk.Frame(canvas, bg=PALETA["bg"])
+        janela_id = canvas.create_window((0, 0), window=conteudo, anchor="nw")
+
+        conteudo.bind(
+            "<Configure>",
+            lambda _e: canvas.configure(scrollregion=canvas.bbox("all")),
+        )
+        canvas.bind(
+            "<Configure>",
+            lambda e: canvas.itemconfigure(janela_id, width=e.width),
+        )
+        canvas.configure(yscrollcommand=scroll.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+
+        def _rolar(evento):
+            delta = getattr(evento, "delta", 0)
+            if delta:
+                canvas.yview_scroll(int(-1 * (delta / 120)), "units")
+            elif getattr(evento, "num", None) == 4:
+                canvas.yview_scroll(-3, "units")
+            elif getattr(evento, "num", None) == 5:
+                canvas.yview_scroll(3, "units")
+
+        dlg.bind("<MouseWheel>", _rolar)
+        dlg.bind("<Button-4>", _rolar)
+        dlg.bind("<Button-5>", _rolar)
+        dlg.bind("<Escape>", lambda _e: dlg.destroy())
+
+        secoes = (
+            ("guia_secao_atalhos", "guia_atalhos_texto"),
+            ("guia_secao_tabela", "guia_tabela_texto"),
+            ("guia_secao_login", "guia_login_texto"),
+            ("guia_secao_referer", "guia_referer_texto"),
+            ("guia_secao_dicas", "guia_dicas_texto"),
+        )
+        for ch_titulo, ch_corpo in secoes:
+            card = tk.Frame(
+                conteudo,
+                bg=PALETA["card"],
+                highlightbackground=PALETA["borda"],
+                highlightthickness=1,
+                bd=0,
+                padx=14,
+                pady=10,
+            )
+            card.pack(fill="x", pady=(0, 8), padx=(0, 4))
+            tk.Label(
+                card,
+                text=t(ch_titulo),
+                font=(FAMILIA_FONTE, 10, "bold"),
+                bg=PALETA["card"],
+                fg=PALETA["texto"],
+                anchor="w",
+            ).pack(fill="x")
+            tk.Label(
+                card,
+                text=t(ch_corpo),
+                font=(FAMILIA_FONTE, 9),
+                bg=PALETA["card"],
+                fg=PALETA["texto_sec"],
+                justify="left",
+                anchor="w",
+                wraplength=510,
+            ).pack(fill="x", pady=(4, 0))
+
 

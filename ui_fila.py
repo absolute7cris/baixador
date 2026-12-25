@@ -141,35 +141,35 @@ class FilaMixin:
         self.atualizar_lista()
         self.salvar_fila_disco()
         self.ocultar_card_info()
-        self.status.set("Fila limpa")
+        self.status.set(t("status_fila_limpa"))
 
     def atualizar_lista(self):
         for item in self.lista.get_children():
             self.lista.delete(item)
         opcoes_nomes = {
-            1: "Vídeo sem áudio",
-            2: "Somente áudio WAV",
-            3: "Vídeo + áudio (MP4/MKV)",
-            4: "Cortar trecho do vídeo",
-            5: "Foto PNG",
+            1: t("modo_1"),
+            2: t("modo_2"),
+            3: t("modo_3"),
+            4: t("modo_4"),
+            5: t("modo_5"),
         }
         icones_status = {
-            "aguardando": "Aguardando",
-            "baixando": "Baixando...",
-            "concluído": "Concluído",
-            "erro": "Erro",
-            "pausado": "Pausado",
-            "cancelado": "Cancelado",
+            "aguardando": t("st_aguardando"),
+            "baixando": t("st_baixando"),
+            "concluído": t("st_concluido"),
+            "erro": t("st_erro"),
+            "pausado": t("st_pausado"),
+            "cancelado": t("st_cancelado"),
         }
         for idx, item in enumerate(self.itens):
             nome_opcao = opcoes_nomes.get(
-                item.get("opcao"), f"Opção {item.get('opcao')}"
+                item.get("opcao"), f"#{item.get('opcao')}"
             )
             status_texto = icones_status.get(
                 item.get("status"), item.get("status", "")
             )
             if item.get("status") == "concluído" and item.get("aviso"):
-                status_texto = "Concluído (aviso)"
+                status_texto = t("st_concluido_aviso")
             trecho = item.get("trecho")
             texto_trecho = f"{trecho[0]} → {trecho[1]}" if trecho else ""
             pct = self.progresso_item.get(idx)
@@ -303,7 +303,7 @@ class FilaMixin:
             self.pausado = False
             self._fila_evento.set()
             self.iniciar.configure(state="disabled")
-            self.pausar.configure(state="normal", text="Pausar")
+            self.pausar.configure(state="normal", text=t("btn_pausar"))
             self.registrar("Download retomado.")
             return
         if self.fila_ativa:
@@ -321,7 +321,7 @@ class FilaMixin:
         self.fila_ativa = True
         self._fila_evento.set()
         self.iniciar.configure(state="disabled")
-        self.pausar.configure(state="normal", text="Pausar")
+        self.pausar.configure(state="normal", text=t("btn_pausar"))
         self.cancelar.configure(state="normal")
         threading.Thread(target=self.processar_fila, daemon=True).start()
 
@@ -408,7 +408,7 @@ class FilaMixin:
         self._fila_evento.clear()
         self.encerrar_processo()
         self.pausar.configure(state="disabled")
-        self.iniciar.configure(state="normal", text="Retomar fila")
+        self.iniciar.configure(state="normal", text=t("btn_retomar"))
         self.registrar("Pausa solicitada; os parciais serão retomados ao continuar.")
 
     def cancelar_fila(self):
