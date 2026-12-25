@@ -1,0 +1,89 @@
+name: Build Windows Installer & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências de build
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller pillow tkinterdnd2 pywebview
+
+      - name: Rodar testes unitários
+        run: python -m unittest test_baixador.py
+
+      - name: Compilar Baixador.exe (PyInstaller)
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed `
+            --name "Baixador" `
+            --icon "icone.ico" `
+            --add-data "icone.ico;." `
+            --hidden-import i18n `
+            --hidden-import PIL.Image `
+            --hidden-import PIL.ImageDraw `
+            --hidden-import PIL.ImageOps `
+            --hidden-import PIL.ImageTk `
+            --hidden-import webview `
+            --collect-all webview `
+            --collect-all tkinterdnd2 `
+            --exclude-module test_baixador `
+            main.py
+          New-Item -ItemType Directory -Force -Path "Baixador_App" | Out-Null
+          Copy-Item "dist\Baixador.exe" "Baixador_App\Baixador.exe" -Force
+          Copy-Item "icone.ico" "Baixador_App\icone.ico" -Force
+
+      - name: Baixar yt-dlp.exe e ffmpeg/ffprobe oficiais
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile "Baixador_App\yt-dlp.exe"
+          $ffZip = "$env:TEMP\ffmpeg-essentials.zip"
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $ffZip
+          Expand-Archive -Path $ffZip -DestinationPath "$env:TEMP\ffmpeg-ext" -Force
+          $binDir = Get-ChildItem "$env:TEMP\ffmpeg-ext" -Directory | Select-Object -First 1
+          Copy-Item "$($binDir.FullName)\bin\ffmpeg.exe" "Baixador_App\ffmpeg.exe" -Force
+          Copy-Item "$($binDir.FullName)\bin\ffprobe.exe" "Baixador_App\ffprobe.exe" -Force
+
+      - name: Compilar instalador Baixador_Setup.exe (Inno Setup)
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" Instalador.iss
+
+      - name: Gerar versão portátil Baixador_Portable.zip
+        shell: pwsh
+        run: Compress-Archive -Path "Baixador_App\*" -DestinationPath "release\Baixador_Portable.zip" -Force
+
+      - name: Publicar na GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/Baixador_Setup.exe
+            release/Baixador_Portable.zip
+          generate_release_notes: true
+
+      - name: Salvar artefatos (execução manual)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Baixador-Windows
+          path: |
+            release/Baixador_Setup.exe
+            release/Baixador_Portable.zip
