@@ -28,12 +28,19 @@ def main():
         except (AttributeError, OSError):
             pass
         try:
-            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+            # PER_MONITOR_AWARE_V2 (-4) para nitidez em monitores com DPI diferente (Windows 10/11)
+            ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
         except (AttributeError, OSError):
             try:
-                ctypes.windll.user32.SetProcessDPIAware()
+                ctypes.windll.shcore.SetProcessDpiAwareness(2)
             except (AttributeError, OSError):
-                pass
+                try:
+                    ctypes.windll.shcore.SetProcessDpiAwareness(1)
+                except (AttributeError, OSError):
+                    try:
+                        ctypes.windll.user32.SetProcessDPIAware()
+                    except (AttributeError, OSError):
+                        pass
     janela = TkinterDnD.Tk() if TEM_TKDND else tk.Tk()
     BaixadorApp(janela)
     janela.mainloop()

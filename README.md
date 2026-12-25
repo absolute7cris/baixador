@@ -114,6 +114,31 @@ Never commit personal or locally generated files to GitHub:
 
 All of these are already ignored by `.gitignore`.
 
+## Aviso do Windows Defender
+
+Como o **Baixador.exe** é empacotado com **PyInstaller** e ainda **não possui assinatura digital** (certificado pago de *code signing*), o Windows Defender ou o SmartScreen podem exibir um alerta de falso positivo ao baixar ou executar o arquivo.
+
+- Baixe sempre pelo instalador oficial em **GitHub Releases** e confira o hash **SHA-256** publicado na descrição de cada versão (`Get-FileHash .\Baixador_Setup.exe -Algorithm SHA256` no PowerShell).
+- **Se o SmartScreen bloquear:** clique em **Mais informações → Executar assim mesmo**.
+- **Se o Windows Defender remover ou bloquear:** abra **Segurança do Windows → Proteção contra vírus e ameaças → Gerenciar configurações → Exclusões → Adicionar ou remover exclusões** e adicione a pasta onde o Baixador foi instalado (ou o arquivo `Baixador_Setup.exe`).
+- **Enviar falso positivo à Microsoft:** se quiser ajudar a reduzir esses avisos para todos os usuários, envie o arquivo para análise no portal oficial da Microsoft: <https://www.microsoft.com/en-us/wdsi/filesubmission>.
+
+## Atualização do yt-dlp
+
+Sites de vídeo e redes sociais alteram seus formatos e proteções com frequência. Quando um download falhar com erro de extração, formato indisponível ou bloqueio de site, **atualizar o `yt-dlp`** costuma resolver o problema.
+
+O Baixador verifica automaticamente (em segundo plano, sem travar a interface) se há uma versão mais nova do `yt-dlp`, exibe um aviso discreto no topo e também oferece o botão **Atualizar yt-dlp** nas configurações e nas janelas de erro relacionadas a sites.
+
+## Ferramentas relacionadas
+
+Alternativas e complementos para diferentes necessidades de uso:
+
+- **[yt-dlp (linha de comando)](https://github.com/yt-dlp/yt-dlp):** indicado para automação via scripts, servidores ou uso de parâmetros avançados direto no terminal.
+- **[JDownloader](https://jdownloader.org/):** útil para downloads em lote de servidores de arquivos, galerias e links fora do foco de vídeo/áudio.
+- **[FFmpeg (linha de comando)](https://ffmpeg.org/):** indicado para conversões manuais em lote, filtros personalizados ou ajustes específicos de codec.
+- **DaVinci Resolve / Adobe Premiere Pro / After Effects:** softwares de edição e composição que aceitam diretamente os arquivos MP4/MKV, WAV, PNG e ProRes 422 HQ gerados.
+- **[Audacity](https://www.audacityteam.org/):** adequado para editar, cortar ou reduzir ruído em arquivos apenas de áudio (WAV, FLAC, MP3).
+
 ## Legal Notice
 
 Use this application only to download content you have permission to access and save, respecting copyright laws and each platform's terms of service.

@@ -19,6 +19,7 @@ from utils import (
     abrir_no_sistema,
     analisar_url,
     conteudo_do_item,
+    erro_provavel_site_ou_ytdlp,
     ler_entradas_historico,
     normalizar_tempo,
     parse_lista_urls,
@@ -29,14 +30,19 @@ from utils import (
 class DialogosMixin:
     """Diálogos auxiliares e janelas secundárias do Baixador."""
 
-    def _mostrar_dialogo_erro(self, titulo, mensagem, parent=None):
+    def _mostrar_dialogo_erro(self, titulo, mensagem, parent=None, sugerir_atualizar_ytdlp=None):
         dono = parent or self.janela
         texto_erro = str(mensagem or "").strip()
+        mostrar_dica_ytdlp = (
+            erro_provavel_site_ou_ytdlp(texto_erro)
+            if sugerir_atualizar_ytdlp is None
+            else bool(sugerir_atualizar_ytdlp)
+        )
         dlg = tk.Toplevel(dono)
         dlg.title(titulo)
         dlg.configure(background=PALETA["bg"])
-        dlg.minsize(480, 260)
-        dlg.geometry("620x380")
+        dlg.minsize(500, 290 if mostrar_dica_ytdlp else 260)
+        dlg.geometry("640x430" if mostrar_dica_ytdlp else "620x380")
         dlg.transient(dono)
         dlg.grab_set()
         if self._icones_app:
@@ -56,7 +62,8 @@ class DialogosMixin:
         )
         card.pack(fill="both", expand=True, padx=14, pady=14)
         card.columnconfigure(0, weight=1)
-        card.rowconfigure(1, weight=1)
+        row_texto = 2 if mostrar_dica_ytdlp else 1
+        card.rowconfigure(row_texto, weight=1)
 
         topo = tk.Frame(card, bg=PALETA["card"])
         topo.grid(row=0, column=0, sticky="ew", padx=14, pady=(12, 8))
@@ -70,15 +77,48 @@ class DialogosMixin:
         ).pack(anchor="w")
         tk.Label(
             topo,
-            text="Você pode copiar o texto completo abaixo para enviar ou analisar o erro:",
+            text=t("erro_subtitulo"),
             font=(FAMILIA_FONTE, 9),
             bg=PALETA["card"],
             fg=PALETA["texto_sec"],
             anchor="w",
         ).pack(anchor="w", pady=(2, 0))
 
+        def atualizar_agora():
+            dlg.destroy()
+            if hasattr(self, "atualizar_ytdlp"):
+                self.atualizar_ytdlp()
+
+        if mostrar_dica_ytdlp:
+            aviso = tk.Frame(
+                card,
+                bg=PALETA["banner_warn_bg"],
+                highlightbackground=PALETA["banner_warn_borda"],
+                highlightthickness=1,
+                padx=10,
+                pady=8,
+            )
+            aviso.grid(row=1, column=0, sticky="ew", padx=14, pady=(0, 8))
+            tk.Label(
+                aviso,
+                text=t("erro_dica_ytdlp"),
+                font=(FAMILIA_FONTE, 9),
+                bg=PALETA["banner_warn_bg"],
+                fg=PALETA["banner_warn_fg"],
+                justify="left",
+                anchor="w",
+                wraplength=420,
+            ).pack(side="left", fill="x", expand=True, padx=(0, 10))
+            ttk.Button(
+                aviso,
+                text=t("btn_atualizando") if getattr(self, "atualizacao_ativa", False) else t("btn_atualizar"),
+                style="Primary.TButton",
+                state="disabled" if getattr(self, "atualizacao_ativa", False) else "normal",
+                command=atualizar_agora,
+            ).pack(side="right")
+
         area_txt = tk.Frame(card, bg=PALETA["card"])
-        area_txt.grid(row=1, column=0, sticky="nsew", padx=14, pady=(0, 10))
+        area_txt.grid(row=row_texto, column=0, sticky="nsew", padx=14, pady=(0, 10))
         caixa = tk.Text(
             area_txt,
             wrap="word",
@@ -100,7 +140,7 @@ class DialogosMixin:
         scroll.pack(side="right", fill="y")
 
         rodape = tk.Frame(card, bg=PALETA["card"])
-        rodape.grid(row=2, column=0, sticky="ew", padx=14, pady=(0, 12))
+        rodape.grid(row=row_texto + 1, column=0, sticky="ew", padx=14, pady=(0, 12))
 
         def copiar_erro():
             conteudo = f"{titulo}\n\n{texto_erro}" if titulo else texto_erro
@@ -108,14 +148,14 @@ class DialogosMixin:
                 dlg.clipboard_clear()
                 dlg.clipboard_append(conteudo)
                 dlg.update()
-                btn_copiar.configure(text="✓ Copiado!")
-                dlg.after(1800, lambda: btn_copiar.winfo_exists() and btn_copiar.configure(text="Copiar erro"))
+                btn_copiar.configure(text=t("erro_copiado"))
+                dlg.after(1800, lambda: btn_copiar.winfo_exists() and btn_copiar.configure(text=t("erro_copiar")))
             except tk.TclError:
                 pass
 
         btn_copiar = ttk.Button(
             rodape,
-            text="Copiar erro",
+            text=t("erro_copiar"),
             style="Primary.TButton",
             command=copiar_erro,
         )
@@ -123,7 +163,7 @@ class DialogosMixin:
 
         ttk.Button(
             rodape,
-            text="Fechar",
+            text=t("btn_fechar"),
             style="Secondary.TButton",
             command=dlg.destroy,
         ).pack(side="right")
@@ -878,8 +918,8 @@ class DialogosMixin:
         dlg = tk.Toplevel(self.janela)
         dlg.title(t("guia_titulo"))
         dlg.configure(background=PALETA["bg"])
-        dlg.geometry("600x560")
-        dlg.minsize(480, 400)
+        dlg.geometry("660x590")
+        dlg.minsize(520, 420)
         dlg.transient(self.janela)
         if self._icones_app:
             try:
@@ -920,81 +960,128 @@ class DialogosMixin:
             command=dlg.destroy,
             fg_color=PALETA["primario"],
             hover_color=PALETA["primario_hover"],
+            active_color=PALETA["primario_active"],
             cor_fundo=PALETA["card"],
-            height=34,
+            height=32,
+            radius=6,
             min_width=92,
         )
         btn_fechar.pack(side="right")
 
-        area = tk.Frame(dlg, bg=PALETA["bg"])
-        area.pack(fill="both", expand=True, padx=14, pady=12)
-        canvas = tk.Canvas(area, bg=PALETA["bg"], bd=0, highlightthickness=0)
-        scroll = ttk.Scrollbar(area, orient="vertical", command=canvas.yview)
-        conteudo = tk.Frame(canvas, bg=PALETA["bg"])
-        janela_id = canvas.create_window((0, 0), window=conteudo, anchor="nw")
+        btn_atualizar_ajuda = BotaoAcao(
+            rodape,
+            text=t("btn_atualizando") if getattr(self, "atualizacao_ativa", False) else t("btn_atualizar"),
+            command=lambda: (dlg.destroy(), self.atualizar_ytdlp()),
+            fg_color=PALETA["btn_sec"],
+            hover_color=PALETA["btn_sec_hover"],
+            active_color=PALETA["btn_sec_active"],
+            text_color=PALETA["texto"],
+            border_color=PALETA["borda_campo"],
+            border_hover_color=PALETA["borda_campo_hover"],
+            cor_fundo=PALETA["card"],
+            font=(FAMILIA_FONTE, 9),
+            state="disabled" if getattr(self, "atualizacao_ativa", False) else "normal",
+            height=32,
+            radius=6,
+            min_width=120,
+        )
+        btn_atualizar_ajuda.pack(side="left")
 
-        conteudo.bind(
-            "<Configure>",
-            lambda _e: canvas.configure(scrollregion=canvas.bbox("all")),
+        notebook = ttk.Notebook(dlg)
+        notebook.pack(fill="both", expand=True, padx=14, pady=(10, 12))
+
+        canvases_abas = []
+
+        def criar_aba_secoes(titulo_aba, secoes):
+            aba = tk.Frame(notebook, bg=PALETA["bg"])
+            notebook.add(aba, text=titulo_aba)
+            canvas = tk.Canvas(aba, bg=PALETA["bg"], bd=0, highlightthickness=0)
+            scroll = ttk.Scrollbar(aba, orient="vertical", command=canvas.yview)
+            conteudo = tk.Frame(canvas, bg=PALETA["bg"], padx=10, pady=10)
+            janela_id = canvas.create_window((0, 0), window=conteudo, anchor="nw")
+            conteudo.bind(
+                "<Configure>",
+                lambda _e, c=canvas: c.configure(scrollregion=c.bbox("all")),
+            )
+            canvas.bind(
+                "<Configure>",
+                lambda e, c=canvas, j=janela_id: c.itemconfigure(j, width=e.width),
+            )
+            canvas.configure(yscrollcommand=scroll.set)
+            canvas.pack(side="left", fill="both", expand=True)
+            scroll.pack(side="right", fill="y")
+            canvases_abas.append(canvas)
+
+            for ch_titulo, ch_corpo in secoes:
+                card = tk.Frame(
+                    conteudo,
+                    bg=PALETA["card"],
+                    highlightbackground=PALETA["borda"],
+                    highlightthickness=1,
+                    bd=0,
+                    padx=14,
+                    pady=10,
+                )
+                card.pack(fill="x", pady=(0, 8), padx=(0, 4))
+                tk.Label(
+                    card,
+                    text=t(ch_titulo),
+                    font=(FAMILIA_FONTE, 10, "bold"),
+                    bg=PALETA["card"],
+                    fg=PALETA["texto"],
+                    anchor="w",
+                ).pack(fill="x")
+                tk.Label(
+                    card,
+                    text=t(ch_corpo),
+                    font=(FAMILIA_FONTE, 9),
+                    bg=PALETA["card"],
+                    fg=PALETA["texto_sec"],
+                    justify="left",
+                    anchor="w",
+                    wraplength=560,
+                ).pack(fill="x", pady=(4, 0))
+
+        secoes_uso = (
+            ("guia_secao_passos", "guia_passos_texto"),
+            ("guia_secao_urls", "guia_urls_texto"),
+            ("guia_secao_modos", "guia_modos_texto"),
+            ("guia_secao_fila_txt", "guia_fila_txt_texto"),
+            ("guia_secao_login", "guia_login_texto"),
+            ("guia_secao_prores", "guia_prores_texto"),
+            ("guia_secao_referer", "guia_referer_texto"),
+            ("guia_secao_atalhos", "guia_atalhos_texto"),
+            ("guia_secao_tabela", "guia_tabela_texto"),
         )
-        canvas.bind(
-            "<Configure>",
-            lambda e: canvas.itemconfigure(janela_id, width=e.width),
+        secoes_erros = (
+            ("guia_erro_403_tit", "guia_erro_403_txt"),
+            ("guia_erro_bot_tit", "guia_erro_bot_txt"),
+            ("guia_erro_dpapi_tit", "guia_erro_dpapi_txt"),
+            ("guia_erro_formato_tit", "guia_erro_formato_txt"),
+            ("guia_erro_ffmpeg_tit", "guia_erro_ffmpeg_txt"),
+            ("guia_erro_rede_tit", "guia_erro_rede_txt"),
         )
-        canvas.configure(yscrollcommand=scroll.set)
-        canvas.pack(side="left", fill="both", expand=True)
-        scroll.pack(side="right", fill="y")
+
+        criar_aba_secoes(t("guia_aba_uso"), secoes_uso)
+        criar_aba_secoes(t("guia_aba_erros"), secoes_erros)
 
         def _rolar(evento):
+            if not canvases_abas:
+                return
+            try:
+                idx = notebook.index("current")
+            except tk.TclError:
+                idx = 0
+            alvo = canvases_abas[min(idx, len(canvases_abas) - 1)]
             delta = getattr(evento, "delta", 0)
             if delta:
-                canvas.yview_scroll(int(-1 * (delta / 120)), "units")
+                alvo.yview_scroll(int(-1 * (delta / 120)), "units")
             elif getattr(evento, "num", None) == 4:
-                canvas.yview_scroll(-3, "units")
+                alvo.yview_scroll(-3, "units")
             elif getattr(evento, "num", None) == 5:
-                canvas.yview_scroll(3, "units")
+                alvo.yview_scroll(3, "units")
 
         dlg.bind("<MouseWheel>", _rolar)
         dlg.bind("<Button-4>", _rolar)
         dlg.bind("<Button-5>", _rolar)
         dlg.bind("<Escape>", lambda _e: dlg.destroy())
-
-        secoes = (
-            ("guia_secao_passos", "guia_passos_texto"),
-            ("guia_secao_atalhos", "guia_atalhos_texto"),
-            ("guia_secao_tabela", "guia_tabela_texto"),
-            ("guia_secao_login", "guia_login_texto"),
-            ("guia_secao_referer", "guia_referer_texto"),
-            ("guia_secao_dicas", "guia_dicas_texto"),
-        )
-        for ch_titulo, ch_corpo in secoes:
-            card = tk.Frame(
-                conteudo,
-                bg=PALETA["card"],
-                highlightbackground=PALETA["borda"],
-                highlightthickness=1,
-                bd=0,
-                padx=14,
-                pady=10,
-            )
-            card.pack(fill="x", pady=(0, 8), padx=(0, 4))
-            tk.Label(
-                card,
-                text=t(ch_titulo),
-                font=(FAMILIA_FONTE, 10, "bold"),
-                bg=PALETA["card"],
-                fg=PALETA["texto"],
-                anchor="w",
-            ).pack(fill="x")
-            tk.Label(
-                card,
-                text=t(ch_corpo),
-                font=(FAMILIA_FONTE, 9),
-                bg=PALETA["card"],
-                fg=PALETA["texto_sec"],
-                justify="left",
-                anchor="w",
-                wraplength=510,
-            ).pack(fill="x", pady=(4, 0))
-
-

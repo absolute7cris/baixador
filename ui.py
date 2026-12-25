@@ -48,6 +48,7 @@ from downloader import (
     atualizar_componentes_silencioso,
     atualizar_ytdlp_manual,
     limpar_cache_cookie_ok,
+    notificar_ytdlp_desatualizado_em_segundo_plano,
 )
 from i18n import (
     IDIOMAS,
@@ -69,6 +70,9 @@ from ui_tema import (
     PALETA,
     PIL_DISPONIVEL,
     TemaMixin,
+    aplicar_paleta,
+    normalizar_tema,
+    obter_tema_atual,
 )
 from utils import (
     OPCOES_ORIGEM_COOKIES,
@@ -108,11 +112,14 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         self.janela = janela
         self.janela.title("Baixador")
         largura_tela = max(920, self.janela.winfo_screenwidth())
-        altura_tela = max(660, self.janela.winfo_screenheight())
-        largura_ini = min(1080, max(900, largura_tela - 48))
-        altura_ini = min(820, max(640, altura_tela - 76))
-        self.janela.geometry(f"{largura_ini}x{altura_ini}")
-        self.janela.minsize(880, 620)
+        altura_tela = max(640, self.janela.winfo_screenheight())
+        # Ajusta bem tanto em 1366x768 quanto em 1920x1080 sem cortar a barra inferior
+        largura_ini = min(1140, max(900, int(largura_tela * 0.78)))
+        altura_ini = min(820, max(620, altura_tela - 76))
+        pos_x = max(0, (largura_tela - largura_ini) // 2)
+        pos_y = max(0, (altura_tela - altura_ini - 36) // 2)
+        self.janela.geometry(f"{largura_ini}x{altura_ini}+{pos_x}+{pos_y}")
+        self.janela.minsize(860, 580)
         self._icones_app = []
         self._hicons_win32 = []
         self._caminho_ico = localizar_recurso_embutido("icone.ico")
@@ -121,6 +128,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             self.janela.after(120, lambda: self._aplicar_icone_windows(self.janela))
 
         self.config_salvo = carregar_config()
+        self._tema_ativo = aplicar_paleta(self.config_salvo.get("tema", "claro"))
         idioma_inicial = normalizar_idioma(self.config_salvo.get("idioma", "pt-BR"))
         definir_idioma(idioma_inicial)
         self.idioma_var = tk.StringVar(value=rotulo_idioma(idioma_inicial))
@@ -252,7 +260,8 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         threading.Thread(target=obter_argumentos_base, daemon=True).start()
         self.janela.after(100, self.ler_mensagens)
         self.janela.after(1000, self.verificar_clipboard)
-        self.janela.after(3000, self.verificar_atualizacoes_em_segundo_plano)
+        self.janela.after(2200, self.verificar_versao_ytdlp_em_segundo_plano)
+        self.janela.after(3500, self.verificar_atualizacoes_em_segundo_plano)
         if not self._primeira_execucao_concluida:
             self.janela.after(350, self._boas_vindas_primeira_execucao)
 
@@ -396,10 +405,12 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         acoes_topo = ttk.Frame(topo_conteudo, style="Card.TFrame")
         acoes_topo.pack(side="right")
         self._botoes_topo = {}
-        for chave, cmd in (
-            ("btn_historico", self.abrir_historico),
-            ("btn_alterar_pasta", self.escolher_pasta),
-            ("btn_abrir_pasta", self.abrir_pasta_downloads),
+        for idx_btn, (chave, cmd, ico_nome) in enumerate(
+            (
+                ("btn_historico", self.abrir_historico, "history"),
+                ("btn_alterar_pasta", self.escolher_pasta, "folder"),
+                ("btn_abrir_pasta", self.abrir_pasta_downloads, "folder-open"),
+            )
         ):
             btn = BotaoAcao(
                 acoes_topo,
@@ -407,36 +418,94 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                 command=cmd,
                 fg_color=PALETA["btn_sec"],
                 hover_color=PALETA["btn_sec_hover"],
+                active_color=PALETA["btn_sec_active"],
                 text_color=PALETA["texto"],
                 border_color=PALETA["borda_campo"],
-                border_hover_color="#94a3b8",
+                border_hover_color=PALETA["borda_campo_hover"],
                 cor_fundo=PALETA["card"],
                 font=(FAMILIA_FONTE, 9),
-                height=34,
-                radius=8,
-                padding_x=24,
-                min_width=78,
+                height=32,
+                radius=6,
+                padding_x=22,
+                min_width=82,
+                icon_name=ico_nome,
+                icon_size=16,
             )
-            btn.pack(side="left", padx=(4, 0))
+            btn.pack(side="left", padx=(0 if idx_btn == 0 else 8, 0))
             self._botoes_topo[chave] = btn
         self.btn_config = BotaoEngrenagem(
             acoes_topo,
             command=self.abrir_menu_config,
             fg_color=PALETA["btn_sec"],
             hover_color=PALETA["btn_sec_hover"],
-            icon_color=PALETA["texto_sec"],
+            active_color=PALETA["btn_sec_active"],
+            icon_color=PALETA["texto"],
             icon_hover_color=PALETA["texto"],
             border_color=PALETA["borda_campo"],
-            border_hover_color="#94a3b8",
+            border_hover_color=PALETA["borda_campo_hover"],
             cor_fundo=PALETA["card"],
-            size=34,
-            radius=8,
+            size=32,
+            radius=6,
+            icon_size=16,
+            tooltip=t("menu_config_titulo"),
+            animar_rotacao=False,
         )
-        self.btn_config.pack(side="left", padx=(6, 0))
+        self.btn_config.pack(side="left", padx=(8, 0))
+
+        # Banner discreto exibido apenas quando o yt-dlp estiver desatualizado
+        self.banner_ytdlp = tk.Frame(
+            self.janela,
+            bg=PALETA["banner_warn_bg"],
+            highlightbackground=PALETA["banner_warn_borda"],
+            highlightthickness=1,
+            padx=14,
+            pady=6,
+        )
+        self._ytdlp_versoes_aviso = ("", "")
+        self.lbl_banner_ytdlp = tk.Label(
+            self.banner_ytdlp,
+            text="",
+            font=(FAMILIA_FONTE, 9),
+            bg=PALETA["banner_warn_bg"],
+            fg=PALETA["banner_warn_fg"],
+            anchor="w",
+        )
+        self.lbl_banner_ytdlp.pack(side="left", fill="x", expand=True, padx=(0, 10))
+        self.btn_banner_atualizar = BotaoAcao(
+            self.banner_ytdlp,
+            text=t("btn_atualizar"),
+            command=self._atualizar_pelo_banner,
+            fg_color=PALETA["primario"],
+            hover_color=PALETA["primario_hover"],
+            active_color=PALETA["primario_active"],
+            cor_fundo=PALETA["banner_warn_bg"],
+            font=(FAMILIA_FONTE, 8, "bold"),
+            height=28,
+            radius=6,
+            padding_x=18,
+            min_width=105,
+        )
+        self.btn_banner_atualizar.pack(side="left", padx=(0, 6))
+        self.btn_banner_fechar = tk.Button(
+            self.banner_ytdlp,
+            text="✕",
+            command=self.banner_ytdlp.pack_forget,
+            bg=PALETA["banner_warn_bg"],
+            fg=PALETA["banner_warn_fg"],
+            activebackground=PALETA["banner_warn_bg"],
+            activeforeground=PALETA["banner_warn_fg"],
+            bd=0,
+            highlightthickness=0,
+            cursor="hand2",
+            font=(FAMILIA_FONTE, 9, "bold"),
+            padx=4,
+        )
+        self.btn_banner_fechar.pack(side="left")
 
         # Área principal
         principal = ttk.Frame(self.janela, padding=(16, 10, 16, 12))
         principal.pack(fill="both", expand=True)
+        self._frame_principal = principal
         principal.columnconfigure(0, weight=1)
         principal.rowconfigure(1, weight=1)
         principal.rowconfigure(2, weight=1)
@@ -480,31 +549,33 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             command=self.colar_url_campo,
             fg_color=PALETA["btn_sec"],
             hover_color=PALETA["btn_sec_hover"],
+            active_color=PALETA["btn_sec_active"],
             text_color=PALETA["texto"],
             border_color=PALETA["borda_campo"],
-            border_hover_color="#94a3b8",
+            border_hover_color=PALETA["borda_campo_hover"],
             cor_fundo=PALETA["card"],
             font=(FAMILIA_FONTE, 9),
-            height=34,
-            radius=8,
-            padding_x=24,
+            height=32,
+            radius=6,
+            padding_x=22,
             min_width=68,
         )
-        self.btn_colar_url.grid(row=0, column=1, padx=(0, 4))
+        self.btn_colar_url.grid(row=0, column=1, padx=(0, 6))
         self.btn_limpar_url = BotaoAcao(
             linha_url,
             text=t("btn_limpar"),
             command=self.limpar_campo_url,
             fg_color=PALETA["btn_sec"],
             hover_color=PALETA["btn_sec_hover"],
+            active_color=PALETA["btn_sec_active"],
             text_color=PALETA["texto"],
             border_color=PALETA["borda_campo"],
-            border_hover_color="#94a3b8",
+            border_hover_color=PALETA["borda_campo_hover"],
             cor_fundo=PALETA["card"],
             font=(FAMILIA_FONTE, 9),
-            height=34,
-            radius=8,
-            padding_x=24,
+            height=32,
+            radius=6,
+            padding_x=22,
             min_width=68,
         )
         self.btn_limpar_url.grid(row=0, column=2)
@@ -582,10 +653,11 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             command=self.adicionar_fila,
             fg_color=PALETA["primario"],
             hover_color=PALETA["primario_hover"],
+            active_color=PALETA["primario_active"],
             cor_fundo=PALETA["card"],
-            height=36,
-            radius=8,
-            padding_x=28,
+            height=34,
+            radius=6,
+            padding_x=26,
             min_width=128,
         )
         self.btn_add_fila.pack(side="right")
@@ -773,17 +845,18 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                 command=cmd,
                 fg_color=PALETA["btn_sec"],
                 hover_color=PALETA["btn_sec_hover"],
+                active_color=PALETA["btn_sec_active"],
                 text_color=PALETA["texto"],
                 border_color=PALETA["borda_campo"],
-                border_hover_color="#94a3b8",
+                border_hover_color=PALETA["borda_campo_hover"],
                 cor_fundo=PALETA["card"],
                 font=(FAMILIA_FONTE, 9),
-                height=34,
-                radius=8,
-                padding_x=24,
+                height=32,
+                radius=6,
+                padding_x=20,
                 min_width=72,
             )
-            btn.pack(side="left", padx=(4, 0))
+            btn.pack(side="left", padx=(6, 0))
             self._botoes_fila[chave] = btn
 
         fila_frame = ttk.Frame(sec_fila, style="Card.TFrame")
@@ -1387,6 +1460,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
     def salvar_config(self):
         dados = {
             "idioma": obter_idioma(),
+            "tema": obter_tema_atual(),
             "primeira_execucao_concluida": bool(self._primeira_execucao_concluida),
             "monitorar_clipboard": self.monitorar_clipboard.get(),
             "cookies": self.cookies.get(),
@@ -1401,6 +1475,35 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             "concorrencia": self.concorrencia,
         }
         salvar_config(dados)
+
+    def alternar_tema(self, novo_tema=None):
+        atual = obter_tema_atual()
+        alvo = normalizar_tema(
+            novo_tema if novo_tema is not None else ("escuro" if atual == "claro" else "claro")
+        )
+        self._tema_ativo = aplicar_paleta(alvo)
+        self.aplicar_tema()
+        self._atualizar_cores_visuais()
+        self.atualizar_botao_login()
+        self.salvar_config()
+
+    def _atualizar_pelo_banner(self):
+        if hasattr(self, "banner_ytdlp"):
+            self.banner_ytdlp.pack_forget()
+        self.atualizar_ytdlp()
+
+    def _mostrar_banner_ytdlp_desatualizado(self, local, remota):
+        self._ytdlp_versoes_aviso = (local, remota)
+        if not hasattr(self, "banner_ytdlp"):
+            return
+        self.lbl_banner_ytdlp.configure(
+            text=t("aviso_ytdlp_desatualizado", local=local, remota=remota)
+        )
+        self.btn_banner_atualizar.configure(text=t("btn_atualizar"))
+        if hasattr(self, "_frame_principal") and not self.banner_ytdlp.winfo_ismapped():
+            self.banner_ytdlp.pack(
+                side="top", fill="x", before=self._frame_principal, padx=16, pady=(8, 0)
+            )
 
     def _selecionar_idioma_codigo(self, codigo):
         novo = normalizar_idioma(codigo)
@@ -1423,6 +1526,15 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             )
         for chave, btn in getattr(self, "_botoes_topo", {}).items():
             btn.configure(text=t(chave))
+        if hasattr(self, "btn_config"):
+            self.btn_config.configure(tooltip=t("menu_config_titulo"))
+        if hasattr(self, "lbl_banner_ytdlp") and any(getattr(self, "_ytdlp_versoes_aviso", ())):
+            loc, rem = self._ytdlp_versoes_aviso
+            self.lbl_banner_ytdlp.configure(
+                text=t("aviso_ytdlp_desatualizado", local=loc, remota=rem)
+            )
+        if hasattr(self, "btn_banner_atualizar"):
+            self.btn_banner_atualizar.configure(text=t("btn_atualizar"))
         if hasattr(self, "lbl_url_titulo"):
             self.lbl_url_titulo.configure(text=t("lbl_url_titulo"))
         if hasattr(self, "plataforma"):
@@ -1741,6 +1853,12 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             )
         menu.add_cascade(label=t("menu_idioma"), menu=submenu_idioma)
 
+        tema_atual = obter_tema_atual()
+        menu.add_command(
+            label=t("menu_tema_claro") if tema_atual == "escuro" else t("menu_tema_escuro"),
+            command=self.alternar_tema,
+        )
+
         menu.add_separator()
         menu.add_command(
             label=t("btn_atualizando") if self.atualizacao_ativa else t("btn_atualizar"),
@@ -1863,6 +1981,15 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
 
         threading.Thread(target=executar, daemon=True).start()
 
+    def verificar_versao_ytdlp_em_segundo_plano(self):
+        if self._fechando or self.atualizacao_ativa:
+            return
+        threading.Thread(
+            target=notificar_ytdlp_desatualizado_em_segundo_plano,
+            args=(self,),
+            daemon=True,
+        ).start()
+
     def verificar_atualizacoes_em_segundo_plano(self):
         if self.fila_ativa or self.atualizacao_ativa or self._fechando:
             return
@@ -1925,6 +2052,9 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                     if self._iniciar_apos_atualizacao and not self._fechando:
                         self._iniciar_apos_atualizacao = False
                         self.janela.after(50, self.iniciar_fila)
+                elif tipo == "ytdlp_desatualizado":
+                    loc_v, rem_v = valor
+                    self._mostrar_banner_ytdlp_desatualizado(loc_v, rem_v)
                 elif tipo == "update_ytdlp_fim":
                     titulo_up, msg_up, eh_erro_up = valor
                     self.atualizacao_ativa = False
@@ -1933,6 +2063,9 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                         self.btn_atualizar_ytdlp.configure(
                             state="normal", text=t("btn_atualizar")
                         )
+                    if not eh_erro_up and hasattr(self, "banner_ytdlp"):
+                        self.banner_ytdlp.pack_forget()
+                        self._ytdlp_versoes_aviso = ("", "")
                     self.status.set(
                         t("status_ytdlp_erro")
                         if eh_erro_up

@@ -159,6 +159,77 @@ TRADUCOES = {
             "• A fila pendente fica salva sozinha quando você fecha o programa.\n"
             "• Em 'Simultâneos', escolha de 1 a 8 downloads ao mesmo tempo."
         ),
+        "menu_tema_claro": "Tema claro",
+        "menu_tema_escuro": "Tema escuro",
+        "aviso_ytdlp_desatualizado": "yt-dlp desatualizado ({local} → {remota}). Atualize para evitar erros nos sites.",
+        "btn_ignorar": "Agora não",
+        "erro_subtitulo": "Você pode copiar o texto completo abaixo para enviar ou analisar o erro:",
+        "erro_dica_ytdlp": "Esse erro costuma acontecer quando o site muda. Atualizar o yt-dlp geralmente resolve.",
+        "erro_copiar": "Copiar erro",
+        "erro_copiado": "✓ Copiado!",
+        "guia_aba_uso": "Guia de uso",
+        "guia_aba_erros": "Erros comuns",
+        "guia_secao_urls": "URLs e playlists",
+        "guia_urls_texto": (
+            "Cole o link no campo de URL (ou arraste/solte na janela).\n"
+            "Exemplo: https://www.youtube.com/watch?v=dQw4w9WgXcQ\n"
+            "Playlists são detectadas automaticamente e podem ser adicionadas inteiras à fila."
+        ),
+        "guia_secao_modos": "Modos de download",
+        "guia_modos_texto": (
+            "• Vídeo sem áudio / Vídeo + áudio (MP4/MKV): escolhe a melhor qualidade ou o código da tabela.\n"
+            "• Somente áudio: salva em WAV, MP3, M4A ou FLAC (com capa e legendas .srt opcionais).\n"
+            "• Cortar trecho: informe início e fim (ex.: 00:30 até 01:15) para baixar só a parte desejada.\n"
+            "• Foto PNG: baixa e converte uma imagem HTTP/HTTPS para PNG (ideal para After Effects)."
+        ),
+        "guia_secao_fila_txt": "Fila e importação .txt",
+        "guia_fila_txt_texto": (
+            "Use 'Importar .txt' ou 'Colar lista' para vários links de uma vez.\n"
+            "Linhas que começam com # são ignoradas. Exemplo:\n"
+            "  # Meus clipes\n"
+            "  https://youtu.be/VIDEO_1\n"
+            "  https://vimeo.com/123456789\n"
+            "A fila pendente é salva automaticamente ao fechar o app."
+        ),
+        "guia_secao_prores": "Conversão para ProRes 422 HQ (After Effects)",
+        "guia_prores_texto": (
+            "Marque 'Converter ProRes 422 HQ (AE)' para gerar .mov ProRes 422 HQ (10-bit 4:2:2) "
+            "com áudio PCM 24-bit sem perdas.\n"
+            "Requer ffmpeg/ffprobe. Se a conversão falhar, o arquivo original é mantido."
+        ),
+        "guia_erro_403_tit": "Erro 403 Forbidden (Vimeo / vídeos incorporados)",
+        "guia_erro_403_txt": (
+            "Causa: o servidor bloqueou o acesso direto.\n"
+            "O que fazer: cole o link da página onde o vídeo está incorporado no campo 'Referer (opcional)' "
+            "(ex.: https://site-do-curso.com). Se for privado, ative 'Cookies'."
+        ),
+        "guia_erro_bot_tit": "Sign in to confirm you're not a bot (YouTube)",
+        "guia_erro_bot_txt": (
+            "Causa: verificação anti-robô do YouTube.\n"
+            "O que fazer: clique em 'Atualizar yt-dlp', desligue VPN se houver, ou faça login na engrenagem > Login "
+            "(também funciona com cookies.txt ou Firefox)."
+        ),
+        "guia_erro_dpapi_tit": "DPAPI / Failed to decrypt cookies",
+        "guia_erro_dpapi_txt": (
+            "Causa: o Windows bloqueia a leitura de cookies do Chrome, Brave e Edge.\n"
+            "O que fazer: para vídeos públicos, desmarque 'Cookies'. Para privados, use o login embutido, "
+            "Firefox ou um arquivo cookies.txt."
+        ),
+        "guia_erro_formato_tit": "Requested format is not available / erro de extração",
+        "guia_erro_formato_txt": (
+            "Causa: o site mudou ou o código selecionado não existe mais.\n"
+            "O que fazer: clique em 'Atualizar yt-dlp' e recarregue os formatos com F5."
+        ),
+        "guia_erro_ffmpeg_tit": "ffmpeg ou ffprobe não encontrado",
+        "guia_erro_ffmpeg_txt": (
+            "Causa: cortes, mesclagem de vídeo + áudio, conversão de áudio e ProRes dependem do ffmpeg.\n"
+            "O que fazer: use o instalador oficial Baixador_Setup.exe ou instale com: winget install Gyan.FFmpeg."
+        ),
+        "guia_erro_rede_tit": "Timeout / erro de conexão",
+        "guia_erro_rede_txt": (
+            "Causa: instabilidade na internet ou bloqueio temporário do servidor.\n"
+            "O que fazer: verifique sua conexão, aguarde alguns segundos e dê duplo clique no item da fila para tentar de novo."
+        ),
         "boas_vindas_titulo": "Bem-vindo ao Baixador",
         "boas_vindas_msg": (
             "Onde você deseja salvar seus vídeos e áudios baixados?\n\n"
@@ -311,6 +382,77 @@ TRADUCOES = {
             "• Pending queue items are saved automatically when you close the app.\n"
             "• Adjust 'Parallel' (1 to 8) to download multiple files at the same time."
         ),
+        "menu_tema_claro": "Light theme",
+        "menu_tema_escuro": "Dark theme",
+        "aviso_ytdlp_desatualizado": "yt-dlp is outdated ({local} → {remota}). Update to avoid site errors.",
+        "btn_ignorar": "Not now",
+        "erro_subtitulo": "You can copy the full text below to share or diagnose the error:",
+        "erro_dica_ytdlp": "This error often happens when a site changes. Updating yt-dlp usually fixes it.",
+        "erro_copiar": "Copy error",
+        "erro_copiado": "✓ Copied!",
+        "guia_aba_uso": "Usage guide",
+        "guia_aba_erros": "Common errors",
+        "guia_secao_urls": "URLs and playlists",
+        "guia_urls_texto": (
+            "Paste the link into the URL box (or drag and drop onto the window).\n"
+            "Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ\n"
+            "Playlists are detected automatically and can be added to the queue in bulk."
+        ),
+        "guia_secao_modos": "Download modes",
+        "guia_modos_texto": (
+            "• Video only / Video + audio (MP4/MKV): picks best quality or the selected table code.\n"
+            "• Audio only: saves WAV, MP3, M4A or FLAC (optional cover art and .srt subtitles).\n"
+            "• Trim section: enter start and end times (e.g. 00:30 to 01:15) to download just that clip.\n"
+            "• PNG photo: downloads and converts an HTTP/HTTPS image to PNG (ready for After Effects)."
+        ),
+        "guia_secao_fila_txt": "Queue and .txt import",
+        "guia_fila_txt_texto": (
+            "Use 'Import .txt' or 'Paste list' to add multiple links at once.\n"
+            "Lines starting with # are ignored. Example:\n"
+            "  # My clips\n"
+            "  https://youtu.be/VIDEO_1\n"
+            "  https://vimeo.com/123456789\n"
+            "Pending items are automatically saved when you close the app."
+        ),
+        "guia_secao_prores": "ProRes 422 HQ conversion (After Effects)",
+        "guia_prores_texto": (
+            "Check 'Convert ProRes 422 HQ (AE)' to output .mov ProRes 422 HQ (10-bit 4:2:2) "
+            "with lossless 24-bit PCM audio.\n"
+            "Requires ffmpeg/ffprobe. If conversion fails, the original file is kept."
+        ),
+        "guia_erro_403_tit": "Error 403 Forbidden (Vimeo / embedded videos)",
+        "guia_erro_403_txt": (
+            "Cause: the server blocked direct access.\n"
+            "What to do: paste the page URL where the video is embedded into 'Referer (optional)' "
+            "(e.g. https://course-site.com). Enable 'Cookies' if private."
+        ),
+        "guia_erro_bot_tit": "Sign in to confirm you're not a bot (YouTube)",
+        "guia_erro_bot_txt": (
+            "Cause: YouTube anti-bot check.\n"
+            "What to do: click 'Update yt-dlp', disable VPN if active, or sign in via Gear > Sign in "
+            "(cookies.txt or Firefox also work)."
+        ),
+        "guia_erro_dpapi_tit": "DPAPI / Failed to decrypt cookies",
+        "guia_erro_dpapi_txt": (
+            "Cause: Windows blocks reading Chrome, Brave and Edge cookies.\n"
+            "What to do: uncheck 'Cookies' for public videos. For private ones, use embedded sign-in, "
+            "Firefox or a cookies.txt file."
+        ),
+        "guia_erro_formato_tit": "Requested format is not available / extractor error",
+        "guia_erro_formato_txt": (
+            "Cause: the site changed or the chosen format code is gone.\n"
+            "What to do: click 'Update yt-dlp' and refresh formats with F5."
+        ),
+        "guia_erro_ffmpeg_tit": "ffmpeg or ffprobe not found",
+        "guia_erro_ffmpeg_txt": (
+            "Cause: trimming, merging video + audio, audio conversion and ProRes require ffmpeg.\n"
+            "What to do: use the official Baixador_Setup.exe installer or run: winget install Gyan.FFmpeg."
+        ),
+        "guia_erro_rede_tit": "Timeout / connection error",
+        "guia_erro_rede_txt": (
+            "Cause: unstable internet or temporary server block.\n"
+            "What to do: check your connection, wait a few seconds, and double-click the queue item to retry."
+        ),
         "boas_vindas_titulo": "Welcome to Baixador",
         "boas_vindas_msg": (
             "Where would you like to save your downloaded videos and audio?\n\n"
@@ -461,6 +603,75 @@ TRADUCOES = {
             "• Usa 'Importar .txt' o 'Pegar lista' para varios enlaces a la vez.\n"
             "• La cola pendiente se guarda automáticamente al cerrar.\n"
             "• Ajusta 'Simultáneos' (1 a 8) para descargar varios archivos."
+        ),
+        "menu_tema_claro": "Tema claro",
+        "menu_tema_escuro": "Tema oscuro",
+        "aviso_ytdlp_desatualizado": "yt-dlp desactualizado ({local} → {remota}). Actualiza para evitar errores.",
+        "btn_ignorar": "Ahora no",
+        "erro_subtitulo": "Puedes copiar el texto completo abajo para compartir o analizar el error:",
+        "erro_dica_ytdlp": "Este error suele ocurrir cuando un sitio cambia. Actualizar yt-dlp suele resolverlo.",
+        "erro_copiar": "Copiar error",
+        "erro_copiado": "✓ ¡Copiado!",
+        "guia_aba_uso": "Guía de uso",
+        "guia_aba_erros": "Errores comunes",
+        "guia_secao_urls": "URLs y playlists",
+        "guia_urls_texto": (
+            "Pega el enlace en el campo de URL (o arrástralo a la ventana).\n"
+            "Ejemplo: https://www.youtube.com/watch?v=dQw4w9WgXcQ\n"
+            "Las playlists se detectan solas y se añaden enteras a la cola."
+        ),
+        "guia_secao_modos": "Modos de descarga",
+        "guia_modos_texto": (
+            "• Video sin audio / Video + audio (MP4/MKV): mejor calidad o código de la tabla.\n"
+            "• Solo audio: guarda WAV, MP3, M4A o FLAC (portada y subtítulos .srt opcionales).\n"
+            "• Recortar sección: indica inicio y fin (ej.: 00:30 a 01:15) para bajar solo ese fragmento.\n"
+            "• Foto PNG: descarga y convierte imágenes HTTP/HTTPS a PNG (ideal para After Effects)."
+        ),
+        "guia_secao_fila_txt": "Cola e importación .txt",
+        "guia_fila_txt_texto": (
+            "Usa 'Importar .txt' o 'Pegar lista' para varios enlaces a la vez.\n"
+            "Las líneas que empiezan con # se ignoran. Ejemplo:\n"
+            "  # Mis clips\n"
+            "  https://youtu.be/VIDEO_1\n"
+            "  https://vimeo.com/123456789\n"
+            "La cola pendiente se guarda automáticamente al cerrar."
+        ),
+        "guia_secao_prores": "Conversión a ProRes 422 HQ (After Effects)",
+        "guia_prores_texto": (
+            "Marca 'Convertir ProRes 422 HQ (AE)' para generar .mov ProRes 422 HQ (10-bit 4:2:2) "
+            "con audio PCM 24-bit sin pérdidas.\n"
+            "Requiere ffmpeg/ffprobe. Si falla, se conserva el archivo original."
+        ),
+        "guia_erro_403_tit": "Error 403 Forbidden (Vimeo / videos incrustados)",
+        "guia_erro_403_txt": (
+            "Causa: el servidor bloqueó el acceso directo.\n"
+            "Qué hacer: pega la página donde está incrustado el video en 'Referer (opcional)' "
+            "(ej.: https://sitio-curso.com). Activa 'Cookies' si es privado."
+        ),
+        "guia_erro_bot_tit": "Sign in to confirm you're not a bot (YouTube)",
+        "guia_erro_bot_txt": (
+            "Causa: verificación anti-bot de YouTube.\n"
+            "Qué hacer: pulsa 'Actualizar yt-dlp', apaga la VPN o inicia sesión en Engranaje > Iniciar sesión."
+        ),
+        "guia_erro_dpapi_tit": "DPAPI / Failed to decrypt cookies",
+        "guia_erro_dpapi_txt": (
+            "Causa: Windows bloquea las cookies de Chrome, Brave y Edge.\n"
+            "Qué hacer: desmarca 'Cookies' en videos públicos. En privados, usa inicio integrado, Firefox o cookies.txt."
+        ),
+        "guia_erro_formato_tit": "Requested format is not available / error de extracción",
+        "guia_erro_formato_txt": (
+            "Causa: el sitio cambió o el código elegido ya no existe.\n"
+            "Qué hacer: pulsa 'Actualizar yt-dlp' y recarga formatos con F5."
+        ),
+        "guia_erro_ffmpeg_tit": "ffmpeg o ffprobe no encontrado",
+        "guia_erro_ffmpeg_txt": (
+            "Causa: recortes, unión, conversión de audio y ProRes necesitan ffmpeg.\n"
+            "Qué hacer: usa Baixador_Setup.exe o ejecuta: winget install Gyan.FFmpeg."
+        ),
+        "guia_erro_rede_tit": "Timeout / error de conexión",
+        "guia_erro_rede_txt": (
+            "Causa: internet inestable o bloqueo temporal.\n"
+            "Qué hacer: revisa tu conexión y haz doble clic en el elemento para reintentar."
         ),
         "boas_vindas_titulo": "Bienvenido a Baixador",
         "boas_vindas_msg": (
@@ -613,6 +824,75 @@ TRADUCOES = {
             "• La file d'attente est sauvegardée automatiquement.\n"
             "• Réglez 'Parallèles' (1 à 8) pour plusieurs téléchargements simultanés."
         ),
+        "menu_tema_claro": "Thème clair",
+        "menu_tema_escuro": "Thème sombre",
+        "aviso_ytdlp_desatualizado": "yt-dlp obsolète ({local} → {remota}). Mettez à jour pour éviter les erreurs.",
+        "btn_ignorar": "Plus tard",
+        "erro_subtitulo": "Vous pouvez copier le texte complet ci-dessous pour partager ou analyser l'erreur :",
+        "erro_dica_ytdlp": "Cette erreur arrive souvent lorsqu'un site change. Mettre à jour yt-dlp la corrige généralement.",
+        "erro_copiar": "Copier l'erreur",
+        "erro_copiado": "✓ Copié !",
+        "guia_aba_uso": "Guide d'utilisation",
+        "guia_aba_erros": "Erreurs fréquentes",
+        "guia_secao_urls": "URL et playlists",
+        "guia_urls_texto": (
+            "Collez le lien dans le champ URL (ou glissez-déposez dans la fenêtre).\n"
+            "Exemple : https://www.youtube.com/watch?v=dQw4w9WgXcQ\n"
+            "Les playlists sont détectées automatiquement et ajoutables en entier."
+        ),
+        "guia_secao_modos": "Modes de téléchargement",
+        "guia_modos_texto": (
+            "• Vidéo seule / Vidéo + audio (MP4/MKV) : meilleure qualité ou code du tableau.\n"
+            "• Audio seul : enregistre WAV, MP3, M4A ou FLAC (pochette et .srt optionnels).\n"
+            "• Couper un extrait : indiquez début et fin (ex. 00:30 à 01:15).\n"
+            "• Photo PNG : convertit une image HTTP/HTTPS en PNG (pour After Effects)."
+        ),
+        "guia_secao_fila_txt": "File et import .txt",
+        "guia_fila_txt_texto": (
+            "Utilisez 'Importer .txt' ou 'Coller liste' pour plusieurs liens.\n"
+            "Les lignes commençant par # sont ignorées. Exemple :\n"
+            "  # Mes clips\n"
+            "  https://youtu.be/VIDEO_1\n"
+            "  https://vimeo.com/123456789\n"
+            "La file en attente est sauvegardée automatiquement."
+        ),
+        "guia_secao_prores": "Conversion ProRes 422 HQ (After Effects)",
+        "guia_prores_texto": (
+            "Cochez 'Convertir ProRes 422 HQ (AE)' pour exporter en .mov ProRes 422 HQ (10-bit 4:2:2) "
+            "avec audio PCM 24-bit sans perte.\n"
+            "Nécessite ffmpeg/ffprobe. En cas d'échec, le fichier original est conservé."
+        ),
+        "guia_erro_403_tit": "Erreur 403 Forbidden (Vimeo / vidéos intégrées)",
+        "guia_erro_403_txt": (
+            "Cause : accès direct bloqué par le serveur.\n"
+            "Solution : collez la page intégrant la vidéo dans 'Referer (optionnel)' "
+            "(ex. https://site-cours.com). Activez 'Cookies' si privée."
+        ),
+        "guia_erro_bot_tit": "Sign in to confirm you're not a bot (YouTube)",
+        "guia_erro_bot_txt": (
+            "Cause : vérification anti-robot de YouTube.\n"
+            "Solution : cliquez sur 'Mettre à jour yt-dlp', coupez le VPN ou connectez-vous via Engrenage > Connexion."
+        ),
+        "guia_erro_dpapi_tit": "DPAPI / Failed to decrypt cookies",
+        "guia_erro_dpapi_txt": (
+            "Cause : Windows bloque les cookies Chrome, Brave et Edge.\n"
+            "Solution : décochez 'Cookies' pour les vidéos publiques. Pour les privées, utilisez la connexion intégrée, Firefox ou cookies.txt."
+        ),
+        "guia_erro_formato_tit": "Requested format is not available / erreur d'extracteur",
+        "guia_erro_formato_txt": (
+            "Cause : le site a changé ou le code n'existe plus.\n"
+            "Solution : cliquez sur 'Mettre à jour yt-dlp' puis rechargez avec F5."
+        ),
+        "guia_erro_ffmpeg_tit": "ffmpeg ou ffprobe introuvable",
+        "guia_erro_ffmpeg_txt": (
+            "Cause : découpe, fusion, conversion audio et ProRes nécessitent ffmpeg.\n"
+            "Solution : utilisez Baixador_Setup.exe ou exécutez : winget install Gyan.FFmpeg."
+        ),
+        "guia_erro_rede_tit": "Délai dépassé / erreur de connexion",
+        "guia_erro_rede_txt": (
+            "Cause : réseau instable ou blocage temporaire.\n"
+            "Solution : vérifiez votre connexion et double-cliquez sur l'élément pour réessayer."
+        ),
         "boas_vindas_titulo": "Bienvenue dans Baixador",
         "boas_vindas_msg": (
             "Où souhaitez-vous enregistrer vos vidéos et fichiers audio ?\n\n"
@@ -763,6 +1043,75 @@ TRADUCOES = {
             "• Nutze '.txt importieren' oder 'Liste einfügen' für mehrere Links.\n"
             "• Offene Einträge werden beim Schließen automatisch gespeichert.\n"
             "• Mit 'Parallel' (1–8) lädst du mehrere Dateien gleichzeitig."
+        ),
+        "menu_tema_claro": "Helles Design",
+        "menu_tema_escuro": "Dunkles Design",
+        "aviso_ytdlp_desatualizado": "yt-dlp ist veraltet ({local} → {remota}). Bitte aktualisieren, um Fehler zu vermeiden.",
+        "btn_ignorar": "Später",
+        "erro_subtitulo": "Du kannst den vollständigen Text unten kopieren, um den Fehler zu teilen oder zu prüfen:",
+        "erro_dica_ytdlp": "Dieser Fehler tritt oft nach Seitenänderungen auf. Ein yt-dlp-Update behebt ihn meist.",
+        "erro_copiar": "Fehler kopieren",
+        "erro_copiado": "✓ Kopiert!",
+        "guia_aba_uso": "Anleitung",
+        "guia_aba_erros": "Häufige Fehler",
+        "guia_secao_urls": "URLs & Playlists",
+        "guia_urls_texto": (
+            "Füge den Link in das URL-Feld ein (oder ziehe ihn ins Fenster).\n"
+            "Beispiel: https://www.youtube.com/watch?v=dQw4w9WgXcQ\n"
+            "Playlists werden automatisch erkannt und lassen sich komplett hinzufügen."
+        ),
+        "guia_secao_modos": "Download-Modi",
+        "guia_modos_texto": (
+            "• Nur Video / Video + Audio (MP4/MKV): beste Qualität oder Code aus der Tabelle.\n"
+            "• Nur Audio: WAV, MP3, M4A oder FLAC (Cover und .srt-Untertitel optional).\n"
+            "• Abschnitt schneiden: Start und Ende angeben (z. B. 00:30 bis 01:15).\n"
+            "• PNG-Bild: lädt HTTP/HTTPS-Bilder als PNG (für After Effects)."
+        ),
+        "guia_secao_fila_txt": "Warteschlange & .txt-Import",
+        "guia_fila_txt_texto": (
+            "Nutze '.txt importieren' oder 'Liste einfügen' für mehrere Links.\n"
+            "Zeilen mit # werden ignoriert. Beispiel:\n"
+            "  # Meine Clips\n"
+            "  https://youtu.be/VIDEO_1\n"
+            "  https://vimeo.com/123456789\n"
+            "Offene Einträge bleiben beim Schließen automatisch erhalten."
+        ),
+        "guia_secao_prores": "ProRes 422 HQ-Konvertierung (After Effects)",
+        "guia_prores_texto": (
+            "Aktiviere 'ProRes 422 HQ konvertieren (AE)' für .mov ProRes 422 HQ (10-Bit 4:2:2) "
+            "mit verlustfreiem 24-Bit-PCM-Audio.\n"
+            "Erfordert ffmpeg/ffprobe. Bei Fehlern bleibt das Original erhalten."
+        ),
+        "guia_erro_403_tit": "Fehler 403 Forbidden (Vimeo / eingebettete Videos)",
+        "guia_erro_403_txt": (
+            "Ursache: direkter Zugriff wurde vom Server blockiert.\n"
+            "Lösung: Seite mit dem eingebetteten Video in 'Referer (optional)' einfügen "
+            "(z. B. https://kurs-seite.de). Bei privaten Videos 'Cookies' aktivieren."
+        ),
+        "guia_erro_bot_tit": "Sign in to confirm you're not a bot (YouTube)",
+        "guia_erro_bot_txt": (
+            "Ursache: Anti-Bot-Prüfung von YouTube.\n"
+            "Lösung: 'yt-dlp aktualisieren' klicken, VPN deaktivieren oder unter Zahnrad > Anmelden einloggen."
+        ),
+        "guia_erro_dpapi_tit": "DPAPI / Failed to decrypt cookies",
+        "guia_erro_dpapi_txt": (
+            "Ursache: Windows blockiert Chrome-, Brave- und Edge-Cookies.\n"
+            "Lösung: bei öffentlichen Videos 'Cookies' abwählen. Sonst integrierten Login, Firefox oder cookies.txt nutzen."
+        ),
+        "guia_erro_formato_tit": "Requested format is not available / Extraktor-Fehler",
+        "guia_erro_formato_txt": (
+            "Ursache: die Seite wurde geändert oder der Code existiert nicht mehr.\n"
+            "Lösung: 'yt-dlp aktualisieren' klicken und Formate mit F5 neu laden."
+        ),
+        "guia_erro_ffmpeg_tit": "ffmpeg oder ffprobe nicht gefunden",
+        "guia_erro_ffmpeg_txt": (
+            "Ursache: Schnitt, Zusammenführen, Audiokonvertierung und ProRes benötigen ffmpeg.\n"
+            "Lösung: Baixador_Setup.exe verwenden oder ausführen: winget install Gyan.FFmpeg."
+        ),
+        "guia_erro_rede_tit": "Zeitüberschreitung / Verbindungsfehler",
+        "guia_erro_rede_txt": (
+            "Ursache: instabile Internetverbindung oder vorübergehende Sperre.\n"
+            "Lösung: Verbindung prüfen und den Eintrag per Doppelklick erneut starten."
         ),
         "boas_vindas_titulo": "Willkommen bei Baixador",
         "boas_vindas_msg": (

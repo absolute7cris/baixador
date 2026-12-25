@@ -1514,3 +1514,110 @@ def atualizar_ytdlp_manual(app):
         ("update_ytdlp_fim", ("Erro ao atualizar yt-dlp", msg_erro, True))
     )
 
+
+_URL_YTDLP_RELEASE_API = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
+
+
+def _normalizar_tupla_versao_ytdlp(versao):
+    texto = str(versao or "").strip().lstrip("vV")
+    match = re.search(r"(\d{4})\.(\d{1,2})\.(\d{1,2})(?:\.(\d+))?", texto)
+    if not match:
+        return None
+    partes = [int(match.group(1)), int(match.group(2)), int(match.group(3))]
+    if match.group(4) is not None:
+        partes.append(int(match.group(4)))
+    return tuple(partes)
+
+
+def comparar_versao_ytdlp(versao_local, versao_remota):
+    """Retorna True se versao_remota for mais recente que versao_local."""
+    t_local = _normalizar_tupla_versao_ytdlp(versao_local)
+    t_remota = _normalizar_tupla_versao_ytdlp(versao_remota)
+    if not t_local or not t_remota:
+        return False
+    # Iguala comprimento para comparar ex.: 2026.01.10 vs 2026.01.10.235900
+    if len(t_local) < len(t_remota):
+        t_local = t_local + (0,) * (len(t_remota) - len(t_local))
+    elif len(t_remota) < len(t_local):
+        t_remota = t_remota + (0,) * (len(t_local) - len(t_remota))
+    return t_remota > t_local
+
+
+def obter_versao_ytdlp(executavel=None, timeout=15):
+    """Consulta a versão instalada do yt-dlp executando '--version'."""
+    alvo = executavel or obter_executavel_ytdlp()
+    try:
+        res = _executar_silencioso([alvo, "--version"], timeout=timeout)
+        if res.returncode == 0 and (res.stdout or "").strip():
+            return res.stdout.strip().splitlines()[0].strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
+def verificar_ytdlp_desatualizado(executavel=None, timeout=8, url_api=_URL_YTDLP_RELEASE_API):
+    """Compara a versão local do yt-dlp com a última release oficial no GitHub."""
+    versao_local = obter_versao_ytdlp(executavel=executavel)
+    if not versao_local:
+        return {
+            "desatualizado": False,
+            "local": None,
+            "remota": None,
+            "erro": "yt-dlp não encontrado ou não respondeu.",
+        }
+    try:
+        req = urllib.request.Request(
+            url_api,
+            headers={
+                "User-Agent": "Baixador/1.0",
+                "Accept": "application/vnd.github+json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            dados = json.loads(resp.read().decode("utf-8", errors="replace"))
+        versao_remota = str(dados.get("tag_name") or "").strip().lstrip("vV")
+    except (OSError, ValueError, json.JSONDecodeError) as erro:
+        return {
+            "desatualizado": False,
+            "local": versao_local,
+            "remota": None,
+            "erro": str(erro),
+        }
+    if not versao_remota:
+        return {
+            "desatualizado": False,
+            "local": versao_local,
+            "remota": None,
+            "erro": "Versão remota vazia.",
+        }
+    desatualizado = comparar_versao_ytdlp(versao_local, versao_remota)
+    return {
+        "desatualizado": desatualizado,
+        "local": versao_local,
+        "remota": versao_remota,
+        "erro": None,
+    }
+
+
+def notificar_ytdlp_desatualizado_em_segundo_plano(app):
+    """Worker de thread que verifica se o yt-dlp está desatualizado e avisa a UI sem travar."""
+    try:
+        if getattr(app, "_fechando", False) or getattr(app, "atualizacao_ativa", False):
+            return
+        info = verificar_ytdlp_desatualizado()
+        if getattr(app, "_fechando", False):
+            return
+        if info.get("desatualizado"):
+            local = info.get("local") or "?"
+            remota = info.get("remota") or "?"
+            app.registrar(
+                f"Aviso: yt-dlp desatualizado ({local} → {remota} disponível)."
+            )
+            app.mensagens.put(("ytdlp_desatualizado", (local, remota)))
+    except Exception as erro:
+        try:
+            app.registrar(f"Aviso ao verificar versão do yt-dlp: {erro}")
+        except Exception:
+            pass
+
+

@@ -610,6 +610,52 @@ def mensagem_erro_amigavel(erro):
     return f"{texto}\n\nComo resolver:\n{solucao}"
 
 
+_PADROES_ERRO_SITE_YTDLP = (
+    "unable to extract",
+    "extractor",
+    "signature extraction",
+    "nsig",
+    "n challenge",
+    "sabr",
+    "player response",
+    "unsupported url",
+    "requested format is not available",
+    "http error 403",
+    "http error 404",
+    "http error 410",
+    "http error 429",
+    "403 forbidden",
+    "not a bot",
+    "sign in to confirm",
+    "po token",
+    "video unavailable",
+    "json decode",
+    "failed to parse json",
+    "regex",
+    "unable to download webpage",
+    "unable to download video data",
+    "no video formats found",
+    "this video is unavailable",
+    "content isn't available",
+)
+
+
+def erro_provavel_site_ou_ytdlp(erro):
+    """Retorna True quando o erro parece mudança de site/extrator resolvível atualizando yt-dlp."""
+    texto = str(erro or "").strip().lower()
+    if not texto:
+        return False
+    # Ignora erros claramente locais (arquivo/ffmpeg/permissão/pasta/foto)
+    if (
+        "yt-dlp não foi encontrado" in texto
+        or "ffmpeg não foi encontrado" in texto
+        or "pillow ausente" in texto
+        or "espaço insuficiente" in texto
+    ):
+        return False
+    return any(padrao in texto for padrao in _PADROES_ERRO_SITE_YTDLP)
+
+
 def ler_entradas_historico(caminho_historico):
     """Lê historico.log e retorna lista estruturada de registros (mais recentes por último)."""
     try:

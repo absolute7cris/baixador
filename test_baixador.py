@@ -1336,6 +1336,76 @@ class TestBaixadorUtils(unittest.TestCase):
         self.assertEqual(len(pts0), 72)
         self.assertNotEqual(pts0, pts30)
 
+        # Valida troca de paleta claro/escuro e presença dos ícones Lucide unificados
+        anterior_tema = ui_tema.obter_tema_atual()
+        try:
+            ui_tema.aplicar_paleta("escuro")
+            self.assertEqual(ui_tema.obter_tema_atual(), "escuro")
+            self.assertEqual(ui_tema.PALETA["bg"], "#0d1117")
+            ui_tema.aplicar_paleta("claro")
+            self.assertEqual(ui_tema.obter_tema_atual(), "claro")
+            self.assertEqual(ui_tema.PALETA["btn_sec"], "#f6f8fa")
+        finally:
+            ui_tema.aplicar_paleta(anterior_tema)
+        for ico in ("history", "folder", "folder-open"):
+            self.assertIn(ico, ui_tema._LUCIDE_ICONES)
+            self.assertGreater(len(ui_tema._amostrar_subpath_svg(ui_tema._LUCIDE_ICONES[ico][0])), 3)
+
+    def test_verificar_ytdlp_desatualizado_e_erro_site(self):
+        import io
+        import json
+        from unittest.mock import patch
+        import downloader  # noqa: E402
+        from utils import erro_provavel_site_ou_ytdlp  # noqa: E402
+
+        self.assertTrue(downloader.comparar_versao_ytdlp("2025.12.01", "2026.01.15"))
+        self.assertTrue(downloader.comparar_versao_ytdlp("2026.01.15", "2026.01.15.235900"))
+        self.assertFalse(downloader.comparar_versao_ytdlp("2026.01.15", "2026.01.15"))
+        self.assertFalse(downloader.comparar_versao_ytdlp("2026.02.01", "2026.01.15"))
+        self.assertFalse(downloader.comparar_versao_ytdlp(None, "2026.01.15"))
+
+        class _FakeResp(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        payload = json.dumps({"tag_name": "2026.05.20"}).encode("utf-8")
+        with patch.object(
+            downloader, "obter_versao_ytdlp", return_value="2026.01.10"
+        ), patch.object(
+            downloader.urllib.request, "urlopen", return_value=_FakeResp(payload)
+        ):
+            res = downloader.verificar_ytdlp_desatualizado()
+        self.assertTrue(res["desatualizado"])
+        self.assertEqual(res["local"], "2026.01.10")
+        self.assertEqual(res["remota"], "2026.05.20")
+        self.assertIsNone(res["erro"])
+
+        with patch.object(
+            downloader, "obter_versao_ytdlp", return_value="2026.05.20"
+        ), patch.object(
+            downloader.urllib.request, "urlopen", return_value=_FakeResp(payload)
+        ):
+            res_ok = downloader.verificar_ytdlp_desatualizado()
+        self.assertFalse(res_ok["desatualizado"])
+
+        with patch.object(
+            downloader, "obter_versao_ytdlp", return_value="2026.01.10"
+        ), patch.object(
+            downloader.urllib.request, "urlopen", side_effect=OSError("offline")
+        ):
+            res_off = downloader.verificar_ytdlp_desatualizado()
+        self.assertFalse(res_off["desatualizado"])
+        self.assertIn("offline", res_off["erro"])
+
+        self.assertTrue(erro_provavel_site_ou_ytdlp("ERROR: Unable to extract player response"))
+        self.assertTrue(erro_provavel_site_ou_ytdlp("HTTP Error 403: Forbidden"))
+        self.assertTrue(erro_provavel_site_ou_ytdlp("Requested format is not available"))
+        self.assertFalse(erro_provavel_site_ou_ytdlp("ffmpeg não foi encontrado"))
+        self.assertFalse(erro_provavel_site_ou_ytdlp("yt-dlp não foi encontrado"))
+
 
 if __name__ == "__main__":
     unittest.main()
