@@ -70,6 +70,29 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path "Baixador_App\*" -DestinationPath "release\Baixador_Portable.zip" -Force
 
+      - name: Gerar hashes SHA-256 dos artefatos
+        shell: pwsh
+        run: |
+          $setupHash = (Get-FileHash -Path "release\Baixador_Setup.exe" -Algorithm SHA256).Hash.ToLower()
+          $portableHash = (Get-FileHash -Path "release\Baixador_Portable.zip" -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$setupHash  Baixador_Setup.exe",
+            "$portableHash  Baixador_Portable.zip"
+          ) | Set-Content -Path "release\SHA256SUMS.txt" -Encoding UTF8
+          @"
+          ## Verificação de integridade (SHA-256)
+
+          Use o PowerShell para conferir o arquivo baixado: ``Get-FileHash <arquivo> -Algorithm SHA256``
+
+          | Arquivo | SHA-256 |
+          | --- | --- |
+          | ``Baixador_Setup.exe`` | ``$setupHash`` |
+          | ``Baixador_Portable.zip`` | ``$portableHash`` |
+
+          > **Aviso do Windows Defender:** como o executável é gerado com PyInstaller e sem assinatura digital, pode ocorrer falso positivo. Consulte o README para o passo a passo de exclusão e verificação.
+          "@ | Set-Content -Path "release\release_body.md" -Encoding UTF8
+          Get-Content "release\SHA256SUMS.txt"
+
       - name: Publicar na GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
@@ -77,6 +100,8 @@ jobs:
           files: |
             release/Baixador_Setup.exe
             release/Baixador_Portable.zip
+            release/SHA256SUMS.txt
+          body_path: release/release_body.md
           generate_release_notes: true
 
       - name: Salvar artefatos (execução manual)
@@ -87,3 +112,4 @@ jobs:
           path: |
             release/Baixador_Setup.exe
             release/Baixador_Portable.zip
+            release/SHA256SUMS.txt
