@@ -114,12 +114,12 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         largura_tela = max(920, self.janela.winfo_screenwidth())
         altura_tela = max(640, self.janela.winfo_screenheight())
         # Ajusta bem tanto em 1366x768 quanto em 1920x1080 sem cortar a barra inferior
-        largura_ini = min(1140, max(900, int(largura_tela * 0.78)))
-        altura_ini = min(820, max(620, altura_tela - 76))
+        largura_ini = min(1140, max(920, int(largura_tela * 0.78)))
+        altura_ini = min(880, max(690, altura_tela - 56))
         pos_x = max(0, (largura_tela - largura_ini) // 2)
-        pos_y = max(0, (altura_tela - altura_ini - 36) // 2)
+        pos_y = max(0, (altura_tela - altura_ini - 30) // 2)
         self.janela.geometry(f"{largura_ini}x{altura_ini}+{pos_x}+{pos_y}")
-        self.janela.minsize(860, 580)
+        self.janela.minsize(900, 680)
         self._icones_app = []
         self._hicons_win32 = []
         self._caminho_ico = localizar_recurso_embutido("icone.ico")
@@ -426,10 +426,10 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                 font=(FAMILIA_FONTE, 9),
                 height=32,
                 radius=6,
-                padding_x=22,
-                min_width=82,
+                padding_x=20,
+                min_width=80,
                 icon_name=ico_nome,
-                icon_size=16,
+                icon_size=15,
             )
             btn.pack(side="left", padx=(0 if idx_btn == 0 else 8, 0))
             self._botoes_topo[chave] = btn
@@ -482,8 +482,10 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             font=(FAMILIA_FONTE, 8, "bold"),
             height=28,
             radius=6,
-            padding_x=18,
+            padding_x=16,
             min_width=105,
+            icon_name="refresh-cw",
+            icon_size=14,
         )
         self.btn_banner_atualizar.pack(side="left", padx=(0, 6))
         self.btn_banner_fechar = tk.Button(
@@ -507,8 +509,8 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         principal.pack(fill="both", expand=True)
         self._frame_principal = principal
         principal.columnconfigure(0, weight=1)
-        principal.rowconfigure(1, weight=1)
-        principal.rowconfigure(2, weight=1)
+        principal.rowconfigure(1, weight=3, minsize=185)
+        principal.rowconfigure(2, weight=2, minsize=145)
 
         # BLOCO 1: URL + Pré-visualização
         card_url, sec_url = self._criar_secao_card(principal, padx=14, pady=10)
@@ -557,8 +559,10 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             font=(FAMILIA_FONTE, 9),
             height=32,
             radius=6,
-            padding_x=22,
+            padding_x=18,
             min_width=68,
+            icon_name="clipboard",
+            icon_size=15,
         )
         self.btn_colar_url.grid(row=0, column=1, padx=(0, 6))
         self.btn_limpar_url = BotaoAcao(
@@ -575,8 +579,10 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             font=(FAMILIA_FONTE, 9),
             height=32,
             radius=6,
-            padding_x=22,
+            padding_x=18,
             min_width=68,
+            icon_name="x",
+            icon_size=15,
         )
         self.btn_limpar_url.grid(row=0, column=2)
 
@@ -607,7 +613,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             bg=PALETA["card"],
             bd=0,
             highlightthickness=0,
-            height=154,
+            height=134,
         )
         self.card_conteudo.grid(row=0, column=0, sticky="nsew", pady=(8, 0))
         self.card_conteudo.bind("<Configure>", self._ao_redimensionar_card)
@@ -655,10 +661,12 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             hover_color=PALETA["primario_hover"],
             active_color=PALETA["primario_active"],
             cor_fundo=PALETA["card"],
-            height=34,
+            height=32,
             radius=6,
-            padding_x=26,
+            padding_x=20,
             min_width=128,
+            icon_name="plus",
+            icon_size=15,
         )
         self.btn_add_fila.pack(side="right")
 
@@ -743,7 +751,8 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         )
         self.combo_audio_formato.pack(side="left")
         self.combo_audio_formato.bind(
-            "<<ComboboxSelected>>", lambda _e: self.salvar_config()
+            "<<ComboboxSelected>>",
+            lambda _e: (self.atualizar_estado_capa(), self.salvar_config()),
         )
         self.chk_legendas = ttk.Checkbutton(
             linha_extras,
@@ -779,7 +788,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             tabela_frame,
             columns=colunas,
             show="headings",
-            height=5,
+            height=6,
         )
         for coluna, titulo in zip(
             colunas,
@@ -829,15 +838,16 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         acoes_fila = ttk.Frame(cab_fila, style="Card.TFrame")
         acoes_fila.pack(side="right")
         self._botoes_fila = {}
-        for chave, cmd in (
-            ("btn_importar_txt", self.importar_lista_txt),
-            ("btn_colar_lista", self.colar_lista_urls),
+        for chave, cmd, ico_nome in (
+            ("btn_importar_txt", self.importar_lista_txt, "file-text"),
+            ("btn_colar_lista", self.colar_lista_urls, "list-plus"),
             (
                 "btn_configurar_fila",
                 lambda: self.configurar_itens_lista(list(range(len(self.itens)))),
+                "sliders-horizontal",
             ),
-            ("btn_tentar_novamente", self.tentar_novamente),
-            ("btn_limpar", self.limpar_fila),
+            ("btn_tentar_novamente", self.tentar_novamente, "rotate-cw"),
+            ("btn_limpar", self.limpar_fila, "trash-2"),
         ):
             btn = BotaoAcao(
                 acoes_fila,
@@ -853,8 +863,10 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                 font=(FAMILIA_FONTE, 9),
                 height=32,
                 radius=6,
-                padding_x=20,
-                min_width=72,
+                padding_x=16,
+                min_width=68,
+                icon_name=ico_nome,
+                icon_size=15,
             )
             btn.pack(side="left", padx=(6, 0))
             self._botoes_fila[chave] = btn
@@ -864,7 +876,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
 
         colunas_fila = ("num", "status", "modo", "trecho", "prog", "link")
         self.lista = ttk.Treeview(
-            fila_frame, columns=colunas_fila, show="headings", height=5
+            fila_frame, columns=colunas_fila, show="headings", height=4
         )
         for coluna, titulo, largura, esticar in (
             ("num", "#", 46, False),
@@ -903,7 +915,14 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             command=self.iniciar_fila,
             fg_color=PALETA["primario"],
             hover_color=PALETA["primario_hover"],
+            active_color=PALETA["primario_active"],
             cor_fundo=PALETA["card"],
+            height=32,
+            radius=6,
+            padding_x=20,
+            min_width=102,
+            icon_name="play",
+            icon_size=15,
         )
         self.iniciar.pack(side="left", padx=(0, 8))
 
@@ -914,7 +933,14 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             state="disabled",
             fg_color=PALETA["escuro"],
             hover_color=PALETA["escuro_hover"],
+            active_color=PALETA["escuro_hover"],
             cor_fundo=PALETA["card"],
+            height=32,
+            radius=6,
+            padding_x=20,
+            min_width=88,
+            icon_name="pause",
+            icon_size=15,
         )
         self.pausar.pack(side="left", padx=(0, 8))
 
@@ -925,7 +951,14 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             state="disabled",
             fg_color=PALETA["perigo"],
             hover_color=PALETA["perigo_hover"],
+            active_color=PALETA["perigo_hover"],
             cor_fundo=PALETA["card"],
+            height=32,
+            radius=6,
+            padding_x=20,
+            min_width=94,
+            icon_name="square",
+            icon_size=14,
         )
         self.cancelar.pack(side="left", padx=(0, 14))
 
@@ -1059,6 +1092,18 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                 self._definir_entry(self.codigo_video, "")
             if not usa_audio and hasattr(self, "codigo_audio"):
                 self._definir_entry(self.codigo_audio, "")
+        self.atualizar_estado_capa()
+
+    def atualizar_estado_capa(self):
+        if not hasattr(self, "chk_capa") or not hasattr(self, "audio_formato_var"):
+            return
+        opcao = self.opcao.current() + 1 if hasattr(self, "opcao") else 1
+        audio_fmt = normalizar_formato_audio(self.audio_formato_var.get())
+        sem_suporte_wav = opcao == 2 and audio_fmt == "wav"
+        self.chk_capa.configure(
+            state="disabled" if sem_suporte_wav else "normal",
+            text=t("chk_capa_sem_wav") if sem_suporte_wav else t("chk_capa"),
+        )
 
     def alternar_registro(self):
         if self.registro_visivel.get():
@@ -1212,24 +1257,32 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             self.carregar_proximo_link_lista()
             return
 
-        conteudo = None
-        if opcao == 4:
-            conteudo = self.perguntar_conteudo_corte()
-            if conteudo is None:
-                return
-
         codigo_video = self.codigo_video.get().strip()
         codigo_audio = self.codigo_audio.get().strip()
-        if opcao == 1 or (opcao == 4 and conteudo == "video"):
-            codigo_audio = ""
-        elif opcao == 2 or (opcao == 4 and conteudo == "audio"):
-            codigo_video = ""
-
         formatos_por_codigo = {
             str(formato.get("format_id")): formato for formato in self.formatos
         }
         formato_video = formatos_por_codigo.get(codigo_video, {})
         formato_audio = formatos_por_codigo.get(codigo_audio, {})
+
+        conteudo = None
+        if opcao == 4:
+            if codigo_video and codigo_audio:
+                conteudo = "ambos"
+            elif codigo_video:
+                acodec_vid = (formato_video.get("acodec") or "none").lower()
+                conteudo = "ambos" if acodec_vid not in ("", "none") else "video"
+            elif codigo_audio:
+                conteudo = "audio"
+            else:
+                conteudo = self.perguntar_conteudo_corte()
+                if conteudo is None:
+                    return
+
+        if opcao == 1 or (opcao == 4 and conteudo == "video"):
+            codigo_audio = ""
+        elif opcao == 2 or (opcao == 4 and conteudo == "audio"):
+            codigo_video = ""
 
         video_combinado = (
             bool(formato_video)
@@ -1585,7 +1638,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         if hasattr(self, "chk_legendas"):
             self.chk_legendas.configure(text=t("chk_legendas"))
         if hasattr(self, "chk_capa"):
-            self.chk_capa.configure(text=t("chk_capa"))
+            self.atualizar_estado_capa()
         if hasattr(self, "tabela"):
             for col, ch in (
                 ("codigo", "col_codigo"),

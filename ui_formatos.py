@@ -221,7 +221,7 @@ class FormatosMixin:
         if largura < 10:
             largura = 900
         if altura < 10:
-            altura = 154
+            altura = 134
 
         raio = 12
         try:
@@ -271,7 +271,7 @@ class FormatosMixin:
                 )
                 capa = self.arredondar_thumbnail(capa, raio=8)
                 self._foto_capa = ImageTk.PhotoImage(capa)
-                y_capa = max(12, (altura - THUMBNAIL_TAMANHO[1]) // 2)
+                y_capa = max(10, (altura - THUMBNAIL_TAMANHO[1]) // 2)
                 if self._item_capa is None:
                     self._item_capa = canvas.create_image(
                         14, y_capa, anchor="nw", image=self._foto_capa
@@ -282,7 +282,7 @@ class FormatosMixin:
                 canvas.tag_raise(self._item_capa)
             elif self._dados_capa_png is not None:
                 self._foto_capa = tk.PhotoImage(data=self._dados_capa_png)
-                y_capa = max(12, (altura - THUMBNAIL_TAMANHO[1]) // 2)
+                y_capa = max(10, (altura - THUMBNAIL_TAMANHO[1]) // 2)
                 if self._item_capa is None:
                     self._item_capa = canvas.create_image(
                         14, y_capa, anchor="nw", image=self._foto_capa
@@ -311,7 +311,7 @@ class FormatosMixin:
         if self._item_titulo is None:
             self._item_titulo = canvas.create_text(
                 x_texto,
-                18,
+                14,
                 anchor="nw",
                 width=wrap,
                 text=self.info_titulo_var.get(),
@@ -325,13 +325,13 @@ class FormatosMixin:
                 width=wrap,
                 fill=cor_titulo,
             )
-            canvas.coords(self._item_titulo, x_texto, 18)
+            canvas.coords(self._item_titulo, x_texto, 14)
 
-        y_detalhes = 18
+        y_detalhes = 14
         try:
             bbox_titulo = canvas.bbox(self._item_titulo)
             if bbox_titulo:
-                y_detalhes = bbox_titulo[3] + 8
+                y_detalhes = bbox_titulo[3] + 6
         except tk.TclError:
             pass
         if self._item_detalhes is None:
