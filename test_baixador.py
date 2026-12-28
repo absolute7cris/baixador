@@ -927,10 +927,15 @@ class TestBaixadorUtils(unittest.TestCase):
             self.assertFalse(origem.exists())
             cmd = capturado["cmd"]
             self.assertEqual(cmd[cmd.index("-c:v") + 1], "prores_ks")
-            self.assertEqual(cmd[cmd.index("-profile:v") + 1], "3")
+            self.assertEqual(cmd[cmd.index("-profile:v") + 1], "1")
             self.assertEqual(cmd[cmd.index("-vendor") + 1], "apl0")
             self.assertEqual(cmd[cmd.index("-pix_fmt") + 1], "yuv422p10le")
             self.assertEqual(cmd[cmd.index("-c:a") + 1], "pcm_s24le")
+            self.assertIn("0:v:0", cmd)
+            self.assertIn("0:a?", cmd)
+            self.assertNotIn("-movflags", cmd)
+            self.assertNotIn("+faststart", cmd)
+            self.assertNotIn("-vf", cmd)
             self.assertTrue(cmd[-1].endswith(".ae-temp.mov"))
 
     def test_converter_para_ae_pula_se_ja_prores_mov(self):
@@ -1347,9 +1352,27 @@ class TestBaixadorUtils(unittest.TestCase):
             self.assertEqual(ui_tema.PALETA["btn_sec"], "#f6f8fa")
         finally:
             ui_tema.aplicar_paleta(anterior_tema)
-        for ico in ("history", "folder", "folder-open"):
+        for ico in (
+            "history",
+            "folder",
+            "folder-open",
+            "clipboard",
+            "x",
+            "plus",
+            "file-text",
+            "list-plus",
+            "sliders-horizontal",
+            "rotate-cw",
+            "trash-2",
+            "play",
+            "pause",
+            "square",
+            "refresh-cw",
+            "download",
+        ):
             self.assertIn(ico, ui_tema._LUCIDE_ICONES)
-            self.assertGreater(len(ui_tema._amostrar_subpath_svg(ui_tema._LUCIDE_ICONES[ico][0])), 3)
+            for sp in ui_tema._LUCIDE_ICONES[ico]:
+                self.assertGreaterEqual(len(ui_tema._amostrar_subpath_svg(sp)), 2)
 
     def test_verificar_ytdlp_desatualizado_e_erro_site(self):
         import io
@@ -1405,6 +1428,151 @@ class TestBaixadorUtils(unittest.TestCase):
         self.assertTrue(erro_provavel_site_ou_ytdlp("Requested format is not available"))
         self.assertFalse(erro_provavel_site_ou_ytdlp("ffmpeg não foi encontrado"))
         self.assertFalse(erro_provavel_site_ou_ytdlp("yt-dlp não foi encontrado"))
+
+    def test_verificar_e_baixar_atualizacao_app(self):
+        import hashlib
+        import io
+        import json
+        import queue
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import config  # noqa: E402
+        import downloader  # noqa: E402
+
+        self.assertEqual(config.VERSAO_APP, "1.0.7")
+        self.assertTrue(downloader.comparar_versao_app("1.0.7", "v1.0.8"))
+        self.assertTrue(downloader.comparar_versao_app("1.0.7", "v1.0.10"))
+        self.assertTrue(downloader.comparar_versao_app("1.0.7", "1.1.0"))
+        self.assertFalse(downloader.comparar_versao_app("1.0.7", "v1.0.7"))
+        self.assertFalse(downloader.comparar_versao_app("1.0.8", "v1.0.7"))
+        self.assertFalse(downloader.comparar_versao_app("invalida", "v1.0.8"))
+        self.assertFalse(downloader.comparar_versao_app("1.0.7", ""))
+
+        class _FakeResp(io.BytesIO):
+            def __init__(self, data, headers=None):
+                super().__init__(data)
+                self.headers = headers or {"Content-Length": str(len(data))}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        conteudo_exe = b"MZfake-installer-bytes" * 16
+        sha_valido = hashlib.sha256(conteudo_exe).hexdigest()
+        url_dl_ok = f"{config.PREFIXO_DOWNLOAD_APP}v1.0.8/Baixador_Setup.exe"
+        payload = json.dumps(
+            {
+                "tag_name": "v1.0.8",
+                "html_url": "https://github.com/absolute7cris/baixador/releases/tag/v1.0.8",
+                "draft": False,
+                "prerelease": False,
+                "assets": [
+                    {
+                        "name": "Baixador_Setup.exe",
+                        "browser_download_url": url_dl_ok,
+                        "size": len(conteudo_exe),
+                        "digest": f"sha256:{sha_valido}",
+                    }
+                ],
+            }
+        ).encode("utf-8")
+
+        with patch.object(
+            downloader.urllib.request, "urlopen", return_value=_FakeResp(payload)
+        ):
+            info = downloader.verificar_atualizacao_app(versao_local="1.0.7")
+        self.assertTrue(info["disponivel"])
+        self.assertEqual(info["remota"], "1.0.8")
+        self.assertEqual(info["url_instalador"], url_dl_ok)
+        self.assertEqual(info["sha256"], sha_valido)
+
+        # Versão igual não deve avisar
+        with patch.object(
+            downloader.urllib.request, "urlopen", return_value=_FakeResp(payload)
+        ):
+            self.assertFalse(
+                downloader.verificar_atualizacao_app(versao_local="1.0.8")["disponivel"]
+            )
+
+        # Draft e prerelease são ignorados
+        for flag in ("draft", "prerelease"):
+            p_flag = json.dumps({"tag_name": "v1.0.9", flag: True, "assets": []}).encode("utf-8")
+            with patch.object(
+                downloader.urllib.request, "urlopen", return_value=_FakeResp(p_flag)
+            ):
+                self.assertFalse(
+                    downloader.verificar_atualizacao_app(versao_local="1.0.7")["disponivel"]
+                )
+
+        # URL de instalador fora da allowlist do GitHub deve ser rejeitada
+        p_mal = json.dumps(
+            {
+                "tag_name": "v1.0.9",
+                "html_url": "https://evil.example/fake",
+                "assets": [
+                    {
+                        "name": "Baixador_Setup.exe",
+                        "browser_download_url": "https://evil.example/Baixador_Setup.exe",
+                        "size": 100,
+                    }
+                ],
+            }
+        ).encode("utf-8")
+        with patch.object(
+            downloader.urllib.request, "urlopen", return_value=_FakeResp(p_mal)
+        ):
+            info_mal = downloader.verificar_atualizacao_app(versao_local="1.0.7")
+        self.assertEqual(info_mal["url_instalador"], "")
+        self.assertEqual(info_mal["url_pagina"], config.URL_APP_RELEASES_PAGE)
+
+        # Offline não explode
+        with patch.object(
+            downloader.urllib.request, "urlopen", side_effect=OSError("sem rede")
+        ):
+            info_off = downloader.verificar_atualizacao_app(versao_local="1.0.7")
+        self.assertFalse(info_off["disponivel"])
+        self.assertIn("sem rede", info_off["erro"])
+
+        # Download com SHA-256 válido
+        with tempfile.TemporaryDirectory() as tmp:
+            app_ok = SimpleNamespace(_fechando=False, mensagens=queue.Queue())
+            with patch.object(
+                downloader.urllib.request,
+                "urlopen",
+                return_value=_FakeResp(conteudo_exe),
+            ):
+                destino = downloader.baixar_instalador_app(
+                    app_ok, info, pasta_destino=Path(tmp)
+                )
+            self.assertIsNotNone(destino)
+            self.assertTrue(destino.exists())
+            self.assertEqual(destino.read_bytes(), conteudo_exe)
+            evs = []
+            while not app_ok.mensagens.empty():
+                evs.append(app_ok.mensagens.get())
+            self.assertIn(("app_update_progresso", 100), evs)
+            self.assertTrue(any(t == "app_update_pronto" for t, _ in evs))
+
+            # Download com SHA-256 inválido deve apagar o .part e emitir erro
+            app_err = SimpleNamespace(_fechando=False, mensagens=queue.Queue())
+            info_bad = dict(info, sha256="0" * 64)
+            with patch.object(
+                downloader.urllib.request,
+                "urlopen",
+                return_value=_FakeResp(conteudo_exe),
+            ):
+                res_bad = downloader.baixar_instalador_app(
+                    app_err, info_bad, pasta_destino=Path(tmp) / "bad"
+                )
+            self.assertIsNone(res_bad)
+            pasta_bad = Path(tmp) / "bad"
+            self.assertEqual(list(pasta_bad.glob("*")), [])
+            evs_err = []
+            while not app_err.mensagens.empty():
+                evs_err.append(app_err.mensagens.get())
+            self.assertTrue(any(t == "app_update_erro" for t, _ in evs_err))
 
 
 if __name__ == "__main__":

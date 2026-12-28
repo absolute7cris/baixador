@@ -964,6 +964,7 @@ class DialogosMixin:
             cor_fundo=PALETA["card"],
             height=32,
             radius=6,
+            padding_x=20,
             min_width=92,
         )
         btn_fechar.pack(side="right")
@@ -983,7 +984,10 @@ class DialogosMixin:
             state="disabled" if getattr(self, "atualizacao_ativa", False) else "normal",
             height=32,
             radius=6,
+            padding_x=20,
             min_width=120,
+            icon_name="refresh-cw",
+            icon_size=15,
         )
         btn_atualizar_ajuda.pack(side="left")
 

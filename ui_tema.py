@@ -90,8 +90,11 @@ PALETA_CLARA = {
     "banner_warn_bg": "#fff8c5",
     "banner_warn_borda": "#d4a72c",
     "banner_warn_fg": "#4d2d00",
-    "tooltip_bg": "#1f2328",
-    "tooltip_fg": "#ffffff",
+    "banner_info_bg": "#ddf4ff",
+    "banner_info_borda": "#54aeff",
+    "banner_info_fg": "#0a3069",
+    "tooltip_bg": "#ffffff",
+    "tooltip_fg": "#24292f",
 }
 
 PALETA_ESCURA = {
@@ -149,8 +152,11 @@ PALETA_ESCURA = {
     "banner_warn_bg": "#2e2410",
     "banner_warn_borda": "#9e6a03",
     "banner_warn_fg": "#f0c969",
-    "tooltip_bg": "#30363d",
-    "tooltip_fg": "#f0f6fc",
+    "banner_info_bg": "#0c2d6b",
+    "banner_info_borda": "#1f6feb",
+    "banner_info_fg": "#a5d6ff",
+    "tooltip_bg": "#1f242c",
+    "tooltip_fg": "#e6edf3",
 }
 
 PALETA = dict(PALETA_CLARA)
@@ -211,12 +217,12 @@ class BotaoAcao(tk.Canvas):
         cor_fundo=PALETA["card"],
         state="normal",
         font=None,
-        height=36,
-        radius=8,
-        padding_x=28,
-        min_width=92,
+        height=32,
+        radius=6,
+        padding_x=20,
+        min_width=76,
         icon_name="",
-        icon_size=16,
+        icon_size=15,
         **kwargs,
     ):
         self._font = font or (FAMILIA_FONTE, 9, "bold")
@@ -238,6 +244,8 @@ class BotaoAcao(tk.Canvas):
         self._icon_size = icon_size
         self._icon_cache = {}
         self._icon_photo_ref = None
+        self._box_cache = {}
+        self._box_photo_ref = None
         self._em_hover = False
         self._pressionado = False
         self._em_foco = False
@@ -364,18 +372,24 @@ class BotaoAcao(tk.Canvas):
         if "cor_fundo" in kwargs:
             self._cor_fundo = kwargs.pop("cor_fundo")
             kwargs["bg"] = self._cor_fundo
+            self._box_cache.clear()
         if "fg_color" in kwargs:
             self._cor_fg = kwargs.pop("fg_color")
+            self._box_cache.clear()
         if "hover_color" in kwargs:
             self._cor_hover = kwargs.pop("hover_color")
+            self._box_cache.clear()
         if "active_color" in kwargs:
             self._cor_active = kwargs.pop("active_color")
+            self._box_cache.clear()
         if "text_color" in kwargs:
             self._cor_texto = kwargs.pop("text_color")
         if "border_color" in kwargs:
             self._cor_borda = kwargs.pop("border_color")
+            self._box_cache.clear()
         if "border_hover_color" in kwargs:
             self._cor_borda_hover = kwargs.pop("border_hover_color")
+            self._box_cache.clear()
         if "icon_name" in kwargs:
             self._icon_name = kwargs.pop("icon_name")
             self._icon_cache.clear()
@@ -387,6 +401,52 @@ class BotaoAcao(tk.Canvas):
 
     config = configure
 
+    @staticmethod
+    def _hex_rgba(cor_hex, alpha=255):
+        h = cor_hex.lstrip("#")
+        return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), alpha)
+
+    def _obter_imagem_caixa(self, largura, altura, cor_fill, cor_borda, larg_borda, pad_ext=0.0):
+        if not PIL_DISPONIVEL or Image is None or ImageDraw is None or ImageTk is None:
+            return None
+        pad_q = round(max(0.0, float(pad_ext)), 1)
+        chave = (largura, altura, cor_fill, cor_borda, larg_borda, self._raio, self._cor_fundo, pad_q)
+        if chave in self._box_cache:
+            return self._box_cache[chave]
+        escala = 4
+        w = largura * escala
+        h = altura * escala
+        img = Image.new("RGBA", (w, h), self._hex_rgba(self._cor_fundo, 255))
+        draw = ImageDraw.Draw(img)
+        stroke = max(0, larg_borda * escala)
+        margem = int(round(pad_q * escala))
+        off_s = stroke // 2 if stroke else 0
+        x1 = margem + off_s
+        y1 = margem + off_s
+        x2 = max(x1 + escala * 4, w - 1 - margem - off_s)
+        y2 = max(y1 + escala * 4, h - 1 - margem - off_s)
+        raio = min(self._raio * escala, max(0, (x2 - x1) // 2), max(0, (y2 - y1) // 2))
+        if stroke > 0 and cor_borda:
+            draw.rounded_rectangle(
+                (x1, y1, x2, y2),
+                radius=raio,
+                fill=self._hex_rgba(cor_fill, 255),
+                outline=self._hex_rgba(cor_borda, 255),
+                width=stroke,
+            )
+        else:
+            draw.rounded_rectangle(
+                (x1, y1, x2, y2),
+                radius=raio,
+                fill=self._hex_rgba(cor_fill, 255),
+            )
+        reduzida = img.resize((largura, altura), REAMOSTRAGEM_LANCZOS)
+        foto = ImageTk.PhotoImage(reduzida)
+        if len(self._box_cache) > 96:
+            self._box_cache.clear()
+        self._box_cache[chave] = foto
+        return foto
+
     def desenhar(self):
         largura = self.winfo_width()
         altura = self.winfo_height()
@@ -394,14 +454,10 @@ class BotaoAcao(tk.Canvas):
             largura, altura = self._largura_min, self._altura
         self.delete("all")
         if self._estado == "disabled":
-            cor_base = misturar_cores(self._cor_fg, self._cor_fundo, 0.58)
-            cor_texto = "#f8fafc"
-            cor_borda = (
-                misturar_cores(self._cor_borda, self._cor_fundo, 0.55)
-                if self._cor_borda
-                else ""
-            )
-            pad = 3.0
+            cor_base = PALETA["campo_desabilitado"]
+            cor_texto = PALETA["texto_suave"]
+            cor_borda = PALETA["borda"]
+            pad_zoom = 2.0
         else:
             p = self._progresso_hover
             suave = 1.0 - (1.0 - p) * (1.0 - p)
@@ -420,26 +476,39 @@ class BotaoAcao(tk.Canvas):
                     else ""
                 )
             cor_texto = self._cor_texto
-            pad = calcular_padding_zoom(p, pressionado=self._pressionado)
-        x1 = pad
-        y1 = pad
-        x2 = max(x1 + 4, largura - pad)
-        y2 = max(y1 + 4, altura - pad)
-        r = min(self._raio, (x2 - x1) / 2, (y2 - y1) / 2)
-        pontos = _pontos_retangulo_arredondado(x1, y1, x2, y2, r)
+            pad_zoom = calcular_padding_zoom(
+                p,
+                pressionado=self._pressionado,
+                pad_repouso=2.0,
+                pad_hover=0.0,
+                pad_press=1.2,
+            )
         if self._em_foco and self._estado == "normal":
             cor_borda = PALETA["foco"]
             larg_borda = 2
         else:
             larg_borda = 1 if cor_borda else 0
-        self.create_polygon(
-            pontos,
-            smooth=True,
-            fill=cor_base,
-            outline=cor_borda,
-            width=larg_borda,
+
+        foto_box = self._obter_imagem_caixa(
+            largura, altura, cor_base, cor_borda, larg_borda, pad_ext=pad_zoom
         )
-        desloc_y = 0.5 if self._pressionado else 0.0
+        if foto_box is not None:
+            self._box_photo_ref = foto_box
+            self.create_image(0, 0, image=foto_box, anchor="nw")
+        else:
+            pad_fb = pad_zoom + (1.0 if larg_borda else 0.0)
+            x2 = max(pad_fb + 4, largura - pad_fb)
+            y2 = max(pad_fb + 4, altura - pad_fb)
+            r = min(self._raio, (x2 - pad_fb) / 2, (y2 - pad_fb) / 2)
+            pontos = _pontos_retangulo_arredondado(pad_fb, pad_fb, x2, y2, r)
+            self.create_polygon(
+                pontos,
+                smooth=True,
+                fill=cor_base,
+                outline=cor_borda,
+                width=larg_borda,
+            )
+        desloc_y = 0.5 if self._pressionado and self._estado == "normal" else 0.0
         if self._icon_name and self._texto:
             try:
                 fonte_med = tkfont.Font(font=self._font)
@@ -628,6 +697,75 @@ _LUCIDE_ICONES = {
     ),
     "folder-open": (
         "M6 14l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
+    ),
+    "clipboard": (
+        "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
+        "M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z",
+    ),
+    "x": (
+        "M18 6 6 18",
+        "m6 6 12 12",
+    ),
+    "plus": (
+        "M5 12h14",
+        "M12 5v14",
+    ),
+    "file-text": (
+        "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
+        "M14 2v4a2 2 0 0 0 2 2h4",
+        "M10 9H8",
+        "M16 13H8",
+        "M16 17H8",
+    ),
+    "list-plus": (
+        "M11 12H3",
+        "M16 6H3",
+        "M16 18H3",
+        "M18 9v6",
+        "M21 12h-6",
+    ),
+    "sliders-horizontal": (
+        "M21 4h-7",
+        "M10 4H3",
+        "M21 12h-9",
+        "M8 12H3",
+        "M21 20h-5",
+        "M12 20H3",
+        "M14 2v4",
+        "M8 10v4",
+        "M16 18v4",
+    ),
+    "rotate-cw": (
+        "M21 12a9 9 0 1 1-2.64-6.36L21 8",
+        "M21 3v5h-5",
+    ),
+    "trash-2": (
+        "M3 6h18",
+        "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",
+        "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+        "M10 11v6",
+        "M14 11v6",
+    ),
+    "play": (
+        "M6 4l14 8-14 8V4Z",
+    ),
+    "pause": (
+        "M6 4h4v16H6z",
+        "M14 4h4v16h-4z",
+    ),
+    "square": (
+        "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+    ),
+    "refresh-cw": (
+        "M3 12a9 9 0 0 1 15.36-6.36L21 8",
+        "M21 3v5h-5",
+        "M21 12a9 9 0 0 1-15.36 6.36L3 16",
+        "M3 21v-5h5",
+    ),
+    "download": (
+        "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
+        "M7 10l5 5 5-5",
+        "M12 15V3",
     ),
 }
 
@@ -913,6 +1051,54 @@ class BotaoEngrenagem(tk.Canvas):
                 pass
             self._tooltip_id = None
 
+    @classmethod
+    def _criar_imagem_tooltip_arredondada(
+        cls, tw, th, raio=7.0, cor_fill="#ffffff", cor_borda="#b8c0c8", cor_fundo="#010203"
+    ):
+        """Gera um card arredondado via SDF com borda contínua de 1px sem falhas nos cantos."""
+        cx = (tw - 1) / 2.0
+        cy = (th - 1) / 2.0
+        hw = (tw - 1) / 2.0
+        hh = (th - 1) / 2.0
+        r = min(float(raio), hw, hh)
+        bg_rgb = cls._hex_rgba(cor_fundo, 255)[:3]
+        border_rgb = cls._hex_rgba(cor_borda, 255)[:3]
+        fill_rgb = cls._hex_rgba(cor_fill, 255)[:3]
+        linhas = []
+        pixels_flat = []
+        for y in range(th):
+            qy = abs(y - cy) - (hh - r)
+            linha = []
+            for x in range(tw):
+                qx = abs(x - cx) - (hw - r)
+                d = math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - r
+                if d > 0.45:
+                    rgb = bg_rgb
+                elif d >= -0.5:
+                    rgb = border_rgb
+                elif d >= -1.0:
+                    t = (-0.5 - d) / 0.5
+                    rgb = (
+                        int(round(border_rgb[0] * (1.0 - t) + fill_rgb[0] * t)),
+                        int(round(border_rgb[1] * (1.0 - t) + fill_rgb[1] * t)),
+                        int(round(border_rgb[2] * (1.0 - t) + fill_rgb[2] * t)),
+                    )
+                else:
+                    rgb = fill_rgb
+                pixels_flat.append((rgb[0], rgb[1], rgb[2], 255))
+                linha.append(f"#{rgb[0]:02x}{rgb[1]:02x}{rgb[2]:02x}")
+            linhas.append("{" + " ".join(linha) + "}")
+        if PIL_DISPONIVEL and Image is not None and ImageTk is not None:
+            img = Image.new("RGBA", (tw, th))
+            img.putdata(pixels_flat)
+            return ImageTk.PhotoImage(img)
+        try:
+            foto = tk.PhotoImage(width=tw, height=th)
+            foto.put(" ".join(linhas))
+            return foto
+        except tk.TclError:
+            return None
+
     def _mostrar_tooltip(self):
         self._tooltip_id = None
         if not self._em_hover or not self._tooltip_texto:
@@ -921,21 +1107,87 @@ class BotaoEngrenagem(tk.Canvas):
         try:
             win = tk.Toplevel(self)
             win.wm_overrideredirect(True)
-            win.configure(bg=PALETA["tooltip_bg"])
-            lbl = tk.Label(
+            chroma = "#010203"
+            transparente = False
+            if os.name == "nt":
+                try:
+                    win.configure(bg=chroma)
+                    win.wm_attributes("-transparentcolor", chroma)
+                    transparente = True
+                except tk.TclError:
+                    transparente = False
+            bg_canvas = chroma if transparente else PALETA["card"]
+            if not transparente:
+                win.configure(bg=bg_canvas)
+
+            fonte_tip = (FAMILIA_FONTE, 8)
+            try:
+                f_med = tkfont.Font(font=fonte_tip)
+                tw = max(48, f_med.measure(self._tooltip_texto) + 20)
+                th = max(24, f_med.metrics("linespace") + 10)
+            except tk.TclError:
+                tw = max(48, len(self._tooltip_texto) * 6 + 20)
+                th = 24
+
+            canvas_tip = tk.Canvas(
                 win,
-                text=self._tooltip_texto,
-                font=(FAMILIA_FONTE, 8),
-                bg=PALETA["tooltip_bg"],
-                fg=PALETA["tooltip_fg"],
-                padx=7,
-                pady=3,
+                width=tw,
+                height=th,
+                bg=bg_canvas,
+                bd=0,
+                highlightthickness=0,
             )
-            lbl.pack()
+            canvas_tip.pack()
+
+            foto_tip = self._criar_imagem_tooltip_arredondada(
+                tw,
+                th,
+                raio=7.0,
+                cor_fill=PALETA["tooltip_bg"],
+                cor_borda=PALETA["borda_campo_hover"],
+                cor_fundo=chroma if transparente else PALETA["card"],
+            )
+            if foto_tip is not None:
+                win._tip_photo_ref = foto_tip
+                canvas_tip.create_image(0, 0, image=foto_tip, anchor="nw")
+            else:
+                pontos = _pontos_retangulo_arredondado(1.0, 1.0, tw - 1.0, th - 1.0, 7)
+                canvas_tip.create_polygon(
+                    pontos,
+                    smooth=True,
+                    fill=PALETA["tooltip_bg"],
+                    outline=PALETA["borda_campo_hover"],
+                    width=1,
+                )
+
+            canvas_tip.create_text(
+                tw / 2.0,
+                th / 2.0,
+                text=self._tooltip_texto,
+                font=fonte_tip,
+                fill=PALETA["tooltip_fg"],
+                anchor="center",
+            )
+
             win.update_idletasks()
-            x = self.winfo_rootx() + (self.winfo_width() - win.winfo_width()) // 2
-            y = self.winfo_rooty() + self.winfo_height() + 5
-            win.wm_geometry(f"+{max(0, x)}+{max(0, y)}")
+            # Alinha a borda direita do tooltip com o botão (deslocando para a esquerda)
+            x = self.winfo_rootx() + self.winfo_width() - tw
+            y = self.winfo_rooty() + self.winfo_height() + 6
+            top = self.winfo_toplevel()
+            if top is not None:
+                min_x = top.winfo_rootx() + 8
+                max_x = top.winfo_rootx() + top.winfo_width() - tw - 8
+                if max_x >= min_x:
+                    x = min(max(x, min_x), max_x)
+            tela_w = self.winfo_screenwidth()
+            tela_h = self.winfo_screenheight()
+            if tela_w > tw + 16:
+                x = min(max(x, 8), tela_w - tw - 8)
+            else:
+                x = max(0, x)
+            if y + th + 8 > tela_h:
+                y = self.winfo_rooty() - th - 6
+            win.wm_geometry(f"{tw}x{th}+{int(x)}+{int(max(0, y))}")
             self._tooltip_win = win
         except tk.TclError:
             self._tooltip_win = None
@@ -1064,10 +1316,11 @@ class BotaoEngrenagem(tk.Canvas):
         h = cor_hex.lstrip("#")
         return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), alpha)
 
-    def _obter_imagem_caixa(self, largura, altura, cor_fill, cor_borda, larg_borda):
+    def _obter_imagem_caixa(self, largura, altura, cor_fill, cor_borda, larg_borda, pad_ext=0.0):
         if not PIL_DISPONIVEL or Image is None or ImageDraw is None or ImageTk is None:
             return None
-        chave = (largura, altura, cor_fill, cor_borda, larg_borda, self._cor_fundo)
+        pad_q = round(max(0.0, float(pad_ext)), 1)
+        chave = (largura, altura, cor_fill, cor_borda, larg_borda, self._cor_fundo, pad_q)
         if chave in self._box_cache:
             return self._box_cache[chave]
         escala = 4
@@ -1076,10 +1329,15 @@ class BotaoEngrenagem(tk.Canvas):
         img = Image.new("RGBA", (w, h), self._hex_rgba(self._cor_fundo, 255))
         draw = ImageDraw.Draw(img)
         stroke = larg_borda * escala
-        pad = stroke // 2
-        raio = self._raio * escala
+        margem = int(round(pad_q * escala))
+        off_s = stroke // 2
+        x1 = margem + off_s
+        y1 = margem + off_s
+        x2 = max(x1 + escala * 4, w - 1 - margem - off_s)
+        y2 = max(y1 + escala * 4, h - 1 - margem - off_s)
+        raio = min(self._raio * escala, max(0, (x2 - x1) // 2), max(0, (y2 - y1) // 2))
         draw.rounded_rectangle(
-            (pad, pad, w - 1 - pad, h - 1 - pad),
+            (x1, y1, x2, y2),
             radius=raio,
             fill=self._hex_rgba(cor_fill, 255),
             outline=self._hex_rgba(cor_borda, 255),
@@ -1087,7 +1345,7 @@ class BotaoEngrenagem(tk.Canvas):
         )
         reduzida = img.resize((largura, altura), REAMOSTRAGEM_LANCZOS)
         foto = ImageTk.PhotoImage(reduzida)
-        if len(self._box_cache) > 64:
+        if len(self._box_cache) > 96:
             self._box_cache.clear()
         self._box_cache[chave] = foto
         return foto
@@ -1164,15 +1422,25 @@ class BotaoEngrenagem(tk.Canvas):
         else:
             larg_borda = 1
 
+        pad_zoom = calcular_padding_zoom(
+            self._progresso_cor,
+            pressionado=(self._pressionado and self._estado == "normal"),
+            pad_repouso=2.0,
+            pad_hover=0.0,
+            pad_press=1.2,
+        )
         cx = largura / 2.0
         cy = altura / 2.0
-        foto_box = self._obter_imagem_caixa(largura, altura, cor_base, cor_borda, larg_borda)
+        foto_box = self._obter_imagem_caixa(
+            largura, altura, cor_base, cor_borda, larg_borda, pad_ext=pad_zoom
+        )
         if foto_box is not None:
             self._box_photo_ref = foto_box
             self.create_image(0, 0, image=foto_box, anchor="nw")
         else:
+            pad_fb = pad_zoom + 1.0
             pontos = _pontos_retangulo_arredondado(
-                1.0, 1.0, max(5.0, largura - 1.0), max(5.0, altura - 1.0), self._raio
+                pad_fb, pad_fb, max(pad_fb + 4.0, largura - pad_fb), max(pad_fb + 4.0, altura - pad_fb), self._raio
             )
             self.create_polygon(
                 pontos, smooth=True, fill=cor_base, outline=cor_borda, width=larg_borda
@@ -1350,7 +1618,7 @@ class TemaMixin:
             foreground=PALETA["texto"],
             bordercolor=PALETA["borda_campo"],
             arrowcolor=PALETA["texto"],
-            padding=(6, 4),
+            padding=(6, 5),
         )
 
         estilo.configure(
@@ -1419,19 +1687,19 @@ class TemaMixin:
         )
         estilo.map(
             "TEntry",
-            bordercolor=[("focus", PALETA["foco"])],
+            bordercolor=[("focus", PALETA["foco"]), ("active", PALETA["borda_campo_hover"])],
             lightcolor=[("focus", PALETA["foco"])],
             darkcolor=[("focus", PALETA["foco"])],
         )
         estilo.map(
             "TCombobox",
-            bordercolor=[("focus", PALETA["foco"])],
+            bordercolor=[("focus", PALETA["foco"]), ("active", PALETA["borda_campo_hover"])],
             lightcolor=[("focus", PALETA["foco"])],
             darkcolor=[("focus", PALETA["foco"])],
         )
         estilo.map(
             "TSpinbox",
-            bordercolor=[("focus", PALETA["foco"])],
+            bordercolor=[("focus", PALETA["foco"]), ("active", PALETA["borda_campo_hover"])],
         )
         estilo.map(
             "Secondary.TButton",
@@ -1517,11 +1785,13 @@ class TemaMixin:
             self.pausar.configure(
                 fg_color=PALETA["escuro"],
                 hover_color=PALETA["escuro_hover"],
+                active_color=PALETA["escuro_hover"],
                 cor_fundo=PALETA["card"],
             )
             self.cancelar.configure(
                 fg_color=PALETA["perigo"],
                 hover_color=PALETA["perigo_hover"],
+                active_color=PALETA["perigo_hover"],
                 cor_fundo=PALETA["card"],
             )
         if hasattr(self, "btn_add_fila"):
@@ -1573,13 +1843,41 @@ class TemaMixin:
                 bg=PALETA["banner_warn_bg"], fg=PALETA["banner_warn_fg"]
             )
         if hasattr(self, "btn_banner_atualizar"):
-            self.btn_banner_atualizar.configure(cor_fundo=PALETA["banner_warn_bg"])
+            self.btn_banner_atualizar.configure(
+                fg_color=PALETA["primario"],
+                hover_color=PALETA["primario_hover"],
+                active_color=PALETA["primario_active"],
+                cor_fundo=PALETA["banner_warn_bg"],
+            )
         if hasattr(self, "btn_banner_fechar"):
             self.btn_banner_fechar.configure(
                 bg=PALETA["banner_warn_bg"],
                 fg=PALETA["banner_warn_fg"],
                 activebackground=PALETA["banner_warn_bg"],
                 activeforeground=PALETA["banner_warn_fg"],
+            )
+        if hasattr(self, "banner_app_update"):
+            self.banner_app_update.configure(
+                bg=PALETA["banner_info_bg"],
+                highlightbackground=PALETA["banner_info_borda"],
+            )
+        if hasattr(self, "lbl_banner_app_update"):
+            self.lbl_banner_app_update.configure(
+                bg=PALETA["banner_info_bg"], fg=PALETA["banner_info_fg"]
+            )
+        if hasattr(self, "btn_banner_app_baixar"):
+            self.btn_banner_app_baixar.configure(
+                fg_color=PALETA["foco"],
+                hover_color=PALETA["foco"],
+                active_color=PALETA["foco"],
+                cor_fundo=PALETA["banner_info_bg"],
+            )
+        if hasattr(self, "btn_banner_app_fechar"):
+            self.btn_banner_app_fechar.configure(
+                bg=PALETA["banner_info_bg"],
+                fg=PALETA["banner_info_fg"],
+                activebackground=PALETA["banner_info_bg"],
+                activeforeground=PALETA["banner_info_fg"],
             )
         if hasattr(self, "log"):
             self.log.configure(

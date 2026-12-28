@@ -1,3 +1,4 @@
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -19,6 +20,10 @@ from config import (
     FORMATO_VIDEO_AUDIO_ORIGINAL,
     INTERVALO_VERIFICACAO_UPDATES,
     PASTA_SCRIPT,
+    PREFIXO_DOWNLOAD_APP,
+    URL_APP_RELEASES_API,
+    URL_APP_RELEASES_PAGE,
+    VERSAO_APP,
     atualizar_config_campos,
     carregar_config,
     invalidar_cache_argumentos,
@@ -1619,5 +1624,224 @@ def notificar_ytdlp_desatualizado_em_segundo_plano(app):
             app.registrar(f"Aviso ao verificar versão do yt-dlp: {erro}")
         except Exception:
             pass
+
+
+def _normalizar_tupla_versao_app(versao):
+    texto = str(versao or "").strip().lstrip("vV")
+    match = re.match(r"^(\d+)\.(\d+)(?:\.(\d+))?(?:\.(\d+))?", texto)
+    if not match:
+        return None
+    partes = [int(p) for p in match.groups() if p is not None]
+    while len(partes) < 3:
+        partes.append(0)
+    return tuple(partes)
+
+
+def comparar_versao_app(versao_local, versao_remota):
+    """Retorna True se versao_remota (ex.: v1.0.8) for mais nova que versao_local (ex.: 1.0.7)."""
+    t_local = _normalizar_tupla_versao_app(versao_local)
+    t_remota = _normalizar_tupla_versao_app(versao_remota)
+    if not t_local or not t_remota:
+        return False
+    n = max(len(t_local), len(t_remota))
+    t_local = t_local + (0,) * (n - len(t_local))
+    t_remota = t_remota + (0,) * (n - len(t_remota))
+    return t_remota > t_local
+
+
+def verificar_atualizacao_app(
+    versao_local=VERSAO_APP,
+    timeout=8,
+    url_api=URL_APP_RELEASES_API,
+    prefixo_download=PREFIXO_DOWNLOAD_APP,
+):
+    """Consulta a última release oficial do Baixador no GitHub."""
+    local_limpa = str(versao_local or "").strip().lstrip("vV")
+    try:
+        req = urllib.request.Request(
+            url_api,
+            headers={
+                "User-Agent": f"Baixador/{local_limpa or '1.0'}",
+                "Accept": "application/vnd.github+json",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            dados = json.loads(resp.read().decode("utf-8", errors="replace"))
+    except (OSError, ValueError, json.JSONDecodeError) as erro:
+        return {
+            "disponivel": False,
+            "local": local_limpa,
+            "remota": None,
+            "url_pagina": URL_APP_RELEASES_PAGE,
+            "url_instalador": "",
+            "nome_instalador": "",
+            "tamanho": 0,
+            "sha256": "",
+            "erro": str(erro),
+        }
+
+    if dados.get("draft") or dados.get("prerelease"):
+        return {
+            "disponivel": False,
+            "local": local_limpa,
+            "remota": None,
+            "url_pagina": URL_APP_RELEASES_PAGE,
+            "url_instalador": "",
+            "nome_instalador": "",
+            "tamanho": 0,
+            "sha256": "",
+            "erro": None,
+        }
+
+    remota = str(dados.get("tag_name") or "").strip().lstrip("vV")
+    html_url = str(dados.get("html_url") or "").strip()
+    if not html_url.startswith("https://github.com/"):
+        html_url = URL_APP_RELEASES_PAGE
+
+    url_instalador = ""
+    nome_instalador = ""
+    tamanho = 0
+    sha256_esperado = ""
+    assets = dados.get("assets") or []
+    if isinstance(assets, list):
+        for asset in assets:
+            if not isinstance(asset, dict):
+                continue
+            nome = str(asset.get("name") or "").strip()
+            dl_url = str(asset.get("browser_download_url") or "").strip()
+            if (
+                nome.lower() == "baixador_setup.exe"
+                and dl_url.startswith(prefixo_download)
+            ):
+                url_instalador = dl_url
+                nome_instalador = nome
+                try:
+                    tamanho = int(asset.get("size") or 0)
+                except (TypeError, ValueError):
+                    tamanho = 0
+                digest = str(asset.get("digest") or "").strip().lower()
+                if digest.startswith("sha256:") and len(digest) == 71:
+                    sha256_esperado = digest.split(":", 1)[1]
+                break
+
+    disponivel = bool(remota) and comparar_versao_app(local_limpa, remota)
+    return {
+        "disponivel": disponivel,
+        "local": local_limpa,
+        "remota": remota or None,
+        "url_pagina": html_url,
+        "url_instalador": url_instalador,
+        "nome_instalador": nome_instalador,
+        "tamanho": tamanho,
+        "sha256": sha256_esperado,
+        "erro": None,
+    }
+
+
+def notificar_atualizacao_app_em_segundo_plano(app):
+    """Worker silencioso que verifica se existe versão mais nova do próprio Baixador."""
+    try:
+        if getattr(app, "_fechando", False):
+            return
+        info = verificar_atualizacao_app()
+        if getattr(app, "_fechando", False):
+            return
+        if info.get("disponivel"):
+            app.registrar(
+                f"Nova versão do Baixador disponível: v{info.get('remota')} (atual: v{info.get('local')})."
+            )
+            app.mensagens.put(("app_update_disponivel", info))
+    except Exception as erro:
+        try:
+            app.registrar(f"Aviso ao verificar atualização do Baixador: {erro}")
+        except Exception:
+            pass
+
+
+def baixar_instalador_app(
+    app,
+    info,
+    timeout=60,
+    pasta_destino=None,
+    prefixo_download=PREFIXO_DOWNLOAD_APP,
+):
+    """Baixa Baixador_Setup.exe do GitHub Releases com progresso e validação SHA-256."""
+    url_dl = str((info or {}).get("url_instalador") or "").strip()
+    url_pagina = str((info or {}).get("url_pagina") or URL_APP_RELEASES_PAGE).strip()
+    versao = re.sub(r"[^0-9A-Za-z._-]", "", str((info or {}).get("remota") or "nova"))
+    sha_esperado = str((info or {}).get("sha256") or "").strip().lower()
+    tamanho_esperado = int((info or {}).get("tamanho") or 0)
+
+    if not url_dl.startswith(prefixo_download):
+        app.mensagens.put(
+            ("app_update_erro", ("URL de download inválida.", url_pagina))
+        )
+        return None
+
+    base_dir = (
+        Path(pasta_destino)
+        if pasta_destino is not None
+        else Path(tempfile.gettempdir()) / "Baixador_Update"
+    )
+    temp_path = None
+    destino = base_dir / f"Baixador_Setup_v{versao}.exe"
+    try:
+        base_dir.mkdir(parents=True, exist_ok=True)
+        temp_path = destino.with_suffix(".exe.part")
+        req = urllib.request.Request(
+            url_dl,
+            headers={"User-Agent": f"Baixador/{VERSAO_APP}"},
+        )
+        hasher = hashlib.sha256()
+        baixado = 0
+        ultimo_pct = -1
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            total = tamanho_esperado
+            if total <= 0:
+                try:
+                    total = int(resp.headers.get("Content-Length") or 0)
+                except (TypeError, ValueError):
+                    total = 0
+            with open(temp_path, "wb") as arq:
+                while True:
+                    if getattr(app, "_fechando", False):
+                        temp_path.unlink(missing_ok=True)
+                        return None
+                    bloco = resp.read(65536)
+                    if not bloco:
+                        break
+                    arq.write(bloco)
+                    hasher.update(bloco)
+                    baixado += len(bloco)
+                    if total > 0:
+                        pct = min(99, int(baixado * 100 / total))
+                        if pct != ultimo_pct and (pct - ultimo_pct >= 2 or pct == 99):
+                            ultimo_pct = pct
+                            app.mensagens.put(("app_update_progresso", pct))
+
+        sha_obtido = hasher.hexdigest().lower()
+        if sha_esperado and sha_obtido != sha_esperado:
+            temp_path.unlink(missing_ok=True)
+            app.mensagens.put(
+                (
+                    "app_update_erro",
+                    ("Falha na verificação SHA-256 do instalador.", url_pagina),
+                )
+            )
+            return None
+
+        temp_path.replace(destino)
+        app.mensagens.put(("app_update_progresso", 100))
+        app.mensagens.put(("app_update_pronto", (str(destino), versao)))
+        return destino
+    except Exception as erro:
+        if temp_path is not None:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        app.mensagens.put(("app_update_erro", (str(erro), url_pagina)))
+        return None
+
 
 

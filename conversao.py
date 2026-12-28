@@ -32,7 +32,7 @@ def remover_temporario_conversao(temporario, registrar):
 
 
 def converter_para_ae(app, idx, caminho, pausa_contador=None):
-    """Converte mídia incompatível para MOV ProRes 422 HQ + PCM 24-bit (AE) e preserva o original em falhas."""
+    """Converte mídia incompatível para MOV ProRes 422 LT + PCM 24-bit (AE) e preserva o original em falhas."""
     caminho = Path(caminho)
     if conteudo_do_item(app.itens[idx]) not in ("video", "ambos"):
         return caminho
@@ -92,6 +92,9 @@ def converter_para_ae(app, idx, caminho, pausa_contador=None):
         "-nostats",
     ]
     if video:
+        comando.extend(("-map", "0:v:0"))
+        if audio:
+            comando.extend(("-map", "0:a?"))
         if video_ok:
             comando.extend(("-c:v", "copy"))
         else:
@@ -100,7 +103,7 @@ def converter_para_ae(app, idx, caminho, pausa_contador=None):
                     "-c:v",
                     "prores_ks",
                     "-profile:v",
-                    "3",
+                    "1",
                     "-vendor",
                     "apl0",
                     "-pix_fmt",
@@ -111,18 +114,20 @@ def converter_para_ae(app, idx, caminho, pausa_contador=None):
                     "cfr",
                 )
             )
+    elif audio:
+        comando.extend(("-map", "0:a?"))
     if audio:
         if audio_ok:
             comando.extend(("-c:a", "copy"))
         else:
             comando.extend(("-c:a", "pcm_s24le"))
-    comando.extend(("-movflags", "+faststart", str(temporario)))
+    comando.append(str(temporario))
 
     try:
         app.registrar(
-            f"Convertendo ({video or '-'}/{audio or '-'} → ProRes 422 HQ/PCM 24-bit .mov): {caminho.name}"
+            f"Convertendo ({video or '-'}/{audio or '-'} → ProRes 422 LT/PCM 24-bit .mov): {caminho.name}"
         )
-        app.mensagens.put(("status", "Convertendo para ProRes 422 HQ (.mov)..."))
+        app.mensagens.put(("status", "Convertendo para ProRes 422 LT (.mov)..."))
         ultimas_linhas = []
         codigo = -1
         for usar_fps_mode in (True, False):

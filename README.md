@@ -11,7 +11,7 @@ A lightweight Python/Tkinter desktop app to download videos, audio, playlists, a
 - **Subtitles & embedded cover art**: optional `.srt` subtitle downloads and embedded thumbnails in supported formats.
 - **Clean filenames without overwriting**: removes video IDs from filenames (`Title.ext`) and automatically renames duplicates as `Title (2).ext`, `Title (3).ext` (including sidecar `.srt` files).
 - **Manual format & codec selection**: pick exact video and audio stream codes from the table (double-click to apply).
-- **After Effects ProRes 422 HQ conversion**: optionally transcode videos to **MOV ProRes 422 HQ (10-bit 4:2:2) + uncompressed 24-bit PCM audio** with no quality loss (keeps the original file if anything fails).
+- **After Effects ProRes 422 LT conversion**: optionally transcode videos to **MOV ProRes 422 LT (10-bit 4:2:2) + uncompressed 24-bit PCM audio** with no perceptible additional quality loss during conversion (keeps the original file if anything fails).
 - **Embedded login & smart cookie fallback**: persistent Edge WebView2 sign-in (`✓ Logado` status detection for YouTube/Vimeo) plus automatic fallback across detected browsers and `cookies.txt`, and an optional **Referer** field to fix Vimeo `403` errors.
 - **Accelerated downloads**: up to 8 parallel downloads, 16 concurrent fragments, 10 MB chunks, automatic retries, and automatic `aria2c` acceleration when installed (with native `yt-dlp` fallback).
 - **Auto & manual updates**: silently checks for `yt-dlp`, `ffmpeg`, and `ffprobe` updates every 12 hours, plus an **Update yt-dlp** button in the top bar.
@@ -38,7 +38,7 @@ A lightweight Python/Tkinter desktop app to download videos, audio, playlists, a
 - **Windows 10/11** (also runs via `python main.py` on Linux/macOS, except `.bat` scripts and WebView2 login).
 - **Python 3.10+** — on Windows, check **"Add python.exe to PATH"** during installation.
 - **`yt-dlp`** on `PATH` or next to the app (`yt-dlp.exe`).
-- **`ffmpeg` and `ffprobe`** on `PATH` or next to the app (required for merging streams, trimming, audio conversion, and ProRes 422 HQ).
+- **`ffmpeg` and `ffprobe`** on `PATH` or next to the app (required for merging streams, trimming, audio conversion, and ProRes 422 LT).
 
 ### Optional (recommended)
 - **`pillow`**: enhanced thumbnail preview and PNG export.
@@ -89,7 +89,7 @@ ui_fila.py                            Parallel queue runner, atomic persistence,
 ui_dialogos.py                        Secondary dialogs (errors, playlists, batch import, history)
 auth_browser.py                       Persistent embedded login (WebView2/pywebview) & cookies.txt sync
 downloader.py                         yt-dlp integration, clean filenames, subtitles, cover art
-conversao.py                          MOV ProRes 422 HQ / 24-bit PCM conversion, PNG export, cleanup
+conversao.py                          MOV ProRes 422 LT / 24-bit PCM conversion, PNG export, cleanup
 utils.py                              URL validation, .txt parser, cookie helpers, and utilities
 config.py                             Paths (%APPDATA% fallback), acceleration, and config.json
 test_baixador.py                      Unit test suite
@@ -136,7 +136,7 @@ Alternativas e complementos para diferentes necessidades de uso:
 - **[yt-dlp (linha de comando)](https://github.com/yt-dlp/yt-dlp):** indicado para automação via scripts, servidores ou uso de parâmetros avançados direto no terminal.
 - **[JDownloader](https://jdownloader.org/):** útil para downloads em lote de servidores de arquivos, galerias e links fora do foco de vídeo/áudio.
 - **[FFmpeg (linha de comando)](https://ffmpeg.org/):** indicado para conversões manuais em lote, filtros personalizados ou ajustes específicos de codec.
-- **DaVinci Resolve / Adobe Premiere Pro / After Effects:** softwares de edição e composição que aceitam diretamente os arquivos MP4/MKV, WAV, PNG e ProRes 422 HQ gerados.
+- **DaVinci Resolve / Adobe Premiere Pro / After Effects:** softwares de edição e composição que aceitam diretamente os arquivos MP4/MKV, WAV, PNG e ProRes 422 LT gerados.
 - **[Audacity](https://www.audacityteam.org/):** adequado para editar, cortar ou reduzir ruído em arquivos apenas de áudio (WAV, FLAC, MP3).
 
 ## Legal Notice

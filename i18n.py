@@ -44,7 +44,7 @@ TRADUCOES = {
         "chk_clipboard": "Monitorar Ctrl+C",
         "chk_cookies": "Cookies",
         "chk_todos_formatos": "Todos os formatos",
-        "chk_prores": "Converter ProRes 422 HQ (AE)",
+        "chk_prores": "Converter ProRes 422 LT (AE)",
         "chk_log": "Mostrar log",
         "lbl_origem_cookies": "Origem dos cookies:",
         "lbl_fallback_cookies": "Fallback automático se falhar",
@@ -155,7 +155,7 @@ TRADUCOES = {
         ),
         "guia_secao_dicas": "Dicas úteis",
         "guia_dicas_texto": (
-            "• Marque 'Converter ProRes 422 HQ (AE)' para editar direto no After Effects.\n"
+            "• Marque 'Converter ProRes 422 LT (AE)' para editar direto no After Effects.\n"
             "• Use 'Importar .txt' ou 'Colar lista' para baixar vários links de uma vez.\n"
             "• A fila pendente fica salva sozinha quando você fecha o programa.\n"
             "• Em 'Simultâneos', escolha de 1 a 8 downloads ao mesmo tempo."
@@ -163,6 +163,13 @@ TRADUCOES = {
         "menu_tema_claro": "Tema claro",
         "menu_tema_escuro": "Tema escuro",
         "aviso_ytdlp_desatualizado": "yt-dlp desatualizado ({local} → {remota}). Atualize para evitar erros nos sites.",
+        "aviso_app_desatualizado": "Nova versão do Baixador disponível: v{remota} (atual: v{local}).",
+        "btn_baixar_atualizacao": "Baixar atualização",
+        "btn_baixando_atualizacao": "Baixando... {pct}%",
+        "update_app_pronto_titulo": "Atualização pronta",
+        "update_app_pronto_msg": "O instalador da versão v{versao} foi baixado com segurança.\n\nDeseja fechar o Baixador e iniciar a instalação agora?",
+        "update_app_erro_titulo": "Falha ao baixar atualização",
+        "update_app_erro_msg": "Não foi possível baixar o instalador automaticamente:\n{erro}\n\nDeseja abrir a página de Releases no navegador?",
         "btn_ignorar": "Agora não",
         "erro_subtitulo": "Você pode copiar o texto completo abaixo para enviar ou analisar o erro:",
         "erro_dica_ytdlp": "Esse erro costuma acontecer quando o site muda. Atualizar o yt-dlp geralmente resolve.",
@@ -192,9 +199,9 @@ TRADUCOES = {
             "  https://vimeo.com/123456789\n"
             "A fila pendente é salva automaticamente ao fechar o app."
         ),
-        "guia_secao_prores": "Conversão para ProRes 422 HQ (After Effects)",
+        "guia_secao_prores": "Conversão para ProRes 422 LT (After Effects)",
         "guia_prores_texto": (
-            "Marque 'Converter ProRes 422 HQ (AE)' para gerar .mov ProRes 422 HQ (10-bit 4:2:2) "
+            "Marque 'Converter ProRes 422 LT (AE)' para gerar .mov ProRes 422 LT (10-bit 4:2:2) "
             "com áudio PCM 24-bit sem perdas.\n"
             "Requer ffmpeg/ffprobe. Se a conversão falhar, o arquivo original é mantido."
         ),
@@ -268,7 +275,7 @@ TRADUCOES = {
         "chk_clipboard": "Watch Ctrl+C",
         "chk_cookies": "Cookies",
         "chk_todos_formatos": "All formats",
-        "chk_prores": "Convert ProRes 422 HQ (AE)",
+        "chk_prores": "Convert ProRes 422 LT (AE)",
         "chk_log": "Show log",
         "lbl_origem_cookies": "Cookie source:",
         "lbl_fallback_cookies": "Automatic fallback on failure",
@@ -379,7 +386,7 @@ TRADUCOES = {
         ),
         "guia_secao_dicas": "Useful tips",
         "guia_dicas_texto": (
-            "• Check 'Convert ProRes 422 HQ (AE)' to edit directly in After Effects.\n"
+            "• Check 'Convert ProRes 422 LT (AE)' to edit directly in After Effects.\n"
             "• Use 'Import .txt' or 'Paste list' to download multiple links at once.\n"
             "• Pending queue items are saved automatically when you close the app.\n"
             "• Adjust 'Parallel' (1 to 8) to download multiple files at the same time."
@@ -387,6 +394,13 @@ TRADUCOES = {
         "menu_tema_claro": "Light theme",
         "menu_tema_escuro": "Dark theme",
         "aviso_ytdlp_desatualizado": "yt-dlp is outdated ({local} → {remota}). Update to avoid site errors.",
+        "aviso_app_desatualizado": "New Baixador version available: v{remota} (current: v{local}).",
+        "btn_baixar_atualizacao": "Download update",
+        "btn_baixando_atualizacao": "Downloading... {pct}%",
+        "update_app_pronto_titulo": "Update ready",
+        "update_app_pronto_msg": "The installer for v{versao} has been downloaded safely.\n\nClose Baixador and run the installer now?",
+        "update_app_erro_titulo": "Update download failed",
+        "update_app_erro_msg": "Could not download the installer automatically:\n{erro}\n\nOpen the Releases page in your browser?",
         "btn_ignorar": "Not now",
         "erro_subtitulo": "You can copy the full text below to share or diagnose the error:",
         "erro_dica_ytdlp": "This error often happens when a site changes. Updating yt-dlp usually fixes it.",
@@ -416,9 +430,9 @@ TRADUCOES = {
             "  https://vimeo.com/123456789\n"
             "Pending items are automatically saved when you close the app."
         ),
-        "guia_secao_prores": "ProRes 422 HQ conversion (After Effects)",
+        "guia_secao_prores": "ProRes 422 LT conversion (After Effects)",
         "guia_prores_texto": (
-            "Check 'Convert ProRes 422 HQ (AE)' to output .mov ProRes 422 HQ (10-bit 4:2:2) "
+            "Check 'Convert ProRes 422 LT (AE)' to output .mov ProRes 422 LT (10-bit 4:2:2) "
             "with lossless 24-bit PCM audio.\n"
             "Requires ffmpeg/ffprobe. If conversion fails, the original file is kept."
         ),
@@ -492,7 +506,7 @@ TRADUCOES = {
         "chk_clipboard": "Vigilar Ctrl+C",
         "chk_cookies": "Cookies",
         "chk_todos_formatos": "Todos los formatos",
-        "chk_prores": "Convertir ProRes 422 HQ (AE)",
+        "chk_prores": "Convertir ProRes 422 LT (AE)",
         "chk_log": "Mostrar registro",
         "lbl_origem_cookies": "Origen de cookies:",
         "lbl_fallback_cookies": "Alternativa automática si falla",
@@ -602,7 +616,7 @@ TRADUCOES = {
         ),
         "guia_secao_dicas": "Consejos útiles",
         "guia_dicas_texto": (
-            "• Activa 'Convertir ProRes 422 HQ (AE)' para editar en After Effects.\n"
+            "• Activa 'Convertir ProRes 422 LT (AE)' para editar en After Effects.\n"
             "• Usa 'Importar .txt' o 'Pegar lista' para varios enlaces a la vez.\n"
             "• La cola pendiente se guarda automáticamente al cerrar.\n"
             "• Ajusta 'Simultáneos' (1 a 8) para descargar varios archivos."
@@ -610,6 +624,13 @@ TRADUCOES = {
         "menu_tema_claro": "Tema claro",
         "menu_tema_escuro": "Tema oscuro",
         "aviso_ytdlp_desatualizado": "yt-dlp desactualizado ({local} → {remota}). Actualiza para evitar errores.",
+        "aviso_app_desatualizado": "Nueva versión de Baixador disponible: v{remota} (actual: v{local}).",
+        "btn_baixar_atualizacao": "Descargar actualización",
+        "btn_baixando_atualizacao": "Descargando... {pct}%",
+        "update_app_pronto_titulo": "Actualización lista",
+        "update_app_pronto_msg": "El instalador de v{versao} se descargó correctamente.\n\n¿Cerrar Baixador e iniciar la instalación ahora?",
+        "update_app_erro_titulo": "Error al descargar",
+        "update_app_erro_msg": "No se pudo descargar el instalador automáticamente:\n{erro}\n\n¿Abrir la página de Releases en el navegador?",
         "btn_ignorar": "Ahora no",
         "erro_subtitulo": "Puedes copiar el texto completo abajo para compartir o analizar el error:",
         "erro_dica_ytdlp": "Este error suele ocurrir cuando un sitio cambia. Actualizar yt-dlp suele resolverlo.",
@@ -639,9 +660,9 @@ TRADUCOES = {
             "  https://vimeo.com/123456789\n"
             "La cola pendiente se guarda automáticamente al cerrar."
         ),
-        "guia_secao_prores": "Conversión a ProRes 422 HQ (After Effects)",
+        "guia_secao_prores": "Conversión a ProRes 422 LT (After Effects)",
         "guia_prores_texto": (
-            "Marca 'Convertir ProRes 422 HQ (AE)' para generar .mov ProRes 422 HQ (10-bit 4:2:2) "
+            "Marca 'Convertir ProRes 422 LT (AE)' para generar .mov ProRes 422 LT (10-bit 4:2:2) "
             "con audio PCM 24-bit sin pérdidas.\n"
             "Requiere ffmpeg/ffprobe. Si falla, se conserva el archivo original."
         ),
@@ -713,7 +734,7 @@ TRADUCOES = {
         "chk_clipboard": "Surveiller Ctrl+C",
         "chk_cookies": "Cookies",
         "chk_todos_formatos": "Tous les formats",
-        "chk_prores": "Convertir ProRes 422 HQ (AE)",
+        "chk_prores": "Convertir ProRes 422 LT (AE)",
         "chk_log": "Afficher le journal",
         "lbl_origem_cookies": "Source des cookies :",
         "lbl_fallback_cookies": "Secours automatique en cas d'échec",
@@ -823,7 +844,7 @@ TRADUCOES = {
         ),
         "guia_secao_dicas": "Astuces utiles",
         "guia_dicas_texto": (
-            "• Activez 'Convertir ProRes 422 HQ (AE)' pour monter dans After Effects.\n"
+            "• Activez 'Convertir ProRes 422 LT (AE)' pour monter dans After Effects.\n"
             "• Utilisez 'Importer .txt' ou 'Coller liste' pour plusieurs liens.\n"
             "• La file d'attente est sauvegardée automatiquement.\n"
             "• Réglez 'Parallèles' (1 à 8) pour plusieurs téléchargements simultanés."
@@ -831,6 +852,13 @@ TRADUCOES = {
         "menu_tema_claro": "Thème clair",
         "menu_tema_escuro": "Thème sombre",
         "aviso_ytdlp_desatualizado": "yt-dlp obsolète ({local} → {remota}). Mettez à jour pour éviter les erreurs.",
+        "aviso_app_desatualizado": "Nouvelle version de Baixador disponible : v{remota} (actuelle : v{local}).",
+        "btn_baixar_atualizacao": "Télécharger la mise à jour",
+        "btn_baixando_atualizacao": "Téléchargement... {pct}%",
+        "update_app_pronto_titulo": "Mise à jour prête",
+        "update_app_pronto_msg": "L'installateur v{versao} a été téléchargé en toute sécurité.\n\nFermer Baixador et lancer l'installation maintenant ?",
+        "update_app_erro_titulo": "Échec du téléchargement",
+        "update_app_erro_msg": "Impossible de télécharger l'installateur automatiquement :\n{erro}\n\nOuvrir la page Releases dans le navigateur ?",
         "btn_ignorar": "Plus tard",
         "erro_subtitulo": "Vous pouvez copier le texte complet ci-dessous pour partager ou analyser l'erreur :",
         "erro_dica_ytdlp": "Cette erreur arrive souvent lorsqu'un site change. Mettre à jour yt-dlp la corrige généralement.",
@@ -860,9 +888,9 @@ TRADUCOES = {
             "  https://vimeo.com/123456789\n"
             "La file en attente est sauvegardée automatiquement."
         ),
-        "guia_secao_prores": "Conversion ProRes 422 HQ (After Effects)",
+        "guia_secao_prores": "Conversion ProRes 422 LT (After Effects)",
         "guia_prores_texto": (
-            "Cochez 'Convertir ProRes 422 HQ (AE)' pour exporter en .mov ProRes 422 HQ (10-bit 4:2:2) "
+            "Cochez 'Convertir ProRes 422 LT (AE)' pour exporter en .mov ProRes 422 LT (10-bit 4:2:2) "
             "avec audio PCM 24-bit sans perte.\n"
             "Nécessite ffmpeg/ffprobe. En cas d'échec, le fichier original est conservé."
         ),
@@ -934,7 +962,7 @@ TRADUCOES = {
         "chk_clipboard": "Strg+C überwachen",
         "chk_cookies": "Cookies",
         "chk_todos_formatos": "Alle Formate",
-        "chk_prores": "ProRes 422 HQ konvertieren (AE)",
+        "chk_prores": "ProRes 422 LT konvertieren (AE)",
         "chk_log": "Protokoll zeigen",
         "lbl_origem_cookies": "Cookie-Quelle:",
         "lbl_fallback_cookies": "Automatischer Fallback bei Fehler",
@@ -1044,7 +1072,7 @@ TRADUCOES = {
         ),
         "guia_secao_dicas": "Nützliche Tipps",
         "guia_dicas_texto": (
-            "• Aktiviere 'ProRes 422 HQ konvertieren (AE)' für After Effects.\n"
+            "• Aktiviere 'ProRes 422 LT konvertieren (AE)' für After Effects.\n"
             "• Nutze '.txt importieren' oder 'Liste einfügen' für mehrere Links.\n"
             "• Offene Einträge werden beim Schließen automatisch gespeichert.\n"
             "• Mit 'Parallel' (1–8) lädst du mehrere Dateien gleichzeitig."
@@ -1052,6 +1080,13 @@ TRADUCOES = {
         "menu_tema_claro": "Helles Design",
         "menu_tema_escuro": "Dunkles Design",
         "aviso_ytdlp_desatualizado": "yt-dlp ist veraltet ({local} → {remota}). Bitte aktualisieren, um Fehler zu vermeiden.",
+        "aviso_app_desatualizado": "Neue Baixador-Version verfügbar: v{remota} (aktuell: v{local}).",
+        "btn_baixar_atualizacao": "Update herunterladen",
+        "btn_baixando_atualizacao": "Herunterladen... {pct}%",
+        "update_app_pronto_titulo": "Update bereit",
+        "update_app_pronto_msg": "Der Installer für v{versao} wurde sicher heruntergeladen.\n\nBaixador schließen und Installation jetzt starten?",
+        "update_app_erro_titulo": "Download fehlgeschlagen",
+        "update_app_erro_msg": "Der Installer konnte nicht automatisch heruntergeladen werden:\n{erro}\n\nReleases-Seite im Browser öffnen?",
         "btn_ignorar": "Später",
         "erro_subtitulo": "Du kannst den vollständigen Text unten kopieren, um den Fehler zu teilen oder zu prüfen:",
         "erro_dica_ytdlp": "Dieser Fehler tritt oft nach Seitenänderungen auf. Ein yt-dlp-Update behebt ihn meist.",
@@ -1081,9 +1116,9 @@ TRADUCOES = {
             "  https://vimeo.com/123456789\n"
             "Offene Einträge bleiben beim Schließen automatisch erhalten."
         ),
-        "guia_secao_prores": "ProRes 422 HQ-Konvertierung (After Effects)",
+        "guia_secao_prores": "ProRes 422 LT-Konvertierung (After Effects)",
         "guia_prores_texto": (
-            "Aktiviere 'ProRes 422 HQ konvertieren (AE)' für .mov ProRes 422 HQ (10-Bit 4:2:2) "
+            "Aktiviere 'ProRes 422 LT konvertieren (AE)' für .mov ProRes 422 LT (10-Bit 4:2:2) "
             "mit verlustfreiem 24-Bit-PCM-Audio.\n"
             "Erfordert ffmpeg/ffprobe. Bei Fehlern bleibt das Original erhalten."
         ),

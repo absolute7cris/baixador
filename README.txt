@@ -13,7 +13,7 @@ Arquivos incluídos:
 - ui_dialogos.py     Janelas auxiliares (erros, playlist, importação em lote e histórico)
 - auth_browser.py    Login embutido persistente (WebView2/pywebview) e cookies.txt
 - downloader.py      Integração com yt-dlp, nomes limpos sem sobrescrever, legendas e capa
-- conversao.py       Conversão para MOV ProRes 422 HQ/PCM 24-bit (After Effects), fotos PNG e limpeza
+- conversao.py       Conversão para MOV ProRes 422 LT/PCM 24-bit (After Effects), fotos PNG e limpeza
 - utils.py           Validação de URLs, parser de listas .txt, histórico e utilitários
 - config.py          Caminhos, aceleração de downloads, detecção dinâmica e config.json
 - test_baixador.py   Testes unitários das funções principais

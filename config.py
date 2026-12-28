@@ -54,6 +54,11 @@ FORMATO_VIDEO_AUDIO_ORIGINAL = (
     "bestvideo+bestaudio[format_note*=original]/bestvideo+bestaudio/best"
 )
 THUMBNAIL_TAMANHO = (200, 113)
+VERSAO_APP = "1.0.7"
+REPO_GITHUB_APP = "absolute7cris/baixador"
+URL_APP_RELEASES_API = f"https://api.github.com/repos/{REPO_GITHUB_APP}/releases/latest"
+URL_APP_RELEASES_PAGE = f"https://github.com/{REPO_GITHUB_APP}/releases/latest"
+PREFIXO_DOWNLOAD_APP = f"https://github.com/{REPO_GITHUB_APP}/releases/download/"
 
 def localizar_recurso_embutido(nome):
     """Localiza um recurso tanto ao lado do executável/script quanto dentro do bundle PyInstaller."""

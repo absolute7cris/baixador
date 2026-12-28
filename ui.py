@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
@@ -35,6 +36,8 @@ from config import (
     FORMATO_VIDEO_AUDIO_ORIGINAL,
     PASTA_SAIDA,
     PASTA_SCRIPT,
+    URL_APP_RELEASES_PAGE,
+    VERSAO_APP,
     carregar_config,
     localizar_recurso_embutido,
     obter_aria2c,
@@ -47,7 +50,9 @@ from config import (
 from downloader import (
     atualizar_componentes_silencioso,
     atualizar_ytdlp_manual,
+    baixar_instalador_app,
     limpar_cache_cookie_ok,
+    notificar_atualizacao_app_em_segundo_plano,
     notificar_ytdlp_desatualizado_em_segundo_plano,
 )
 from i18n import (
@@ -152,6 +157,8 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         self._fila_evento = threading.Event()
         self._fila_evento.set()
         self.atualizacao_ativa = False
+        self._app_update_info = None
+        self._baixando_app_update = False
         self._fechando = False
         self._interromper_atualizacao = False
         self._iniciar_apos_atualizacao = False
@@ -261,6 +268,7 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         self.janela.after(100, self.ler_mensagens)
         self.janela.after(1000, self.verificar_clipboard)
         self.janela.after(2200, self.verificar_versao_ytdlp_em_segundo_plano)
+        self.janela.after(2800, self.verificar_atualizacao_app_em_segundo_plano)
         self.janela.after(3500, self.verificar_atualizacoes_em_segundo_plano)
         if not self._primeira_execucao_concluida:
             self.janela.after(350, self._boas_vindas_primeira_execucao)
@@ -503,6 +511,57 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             padx=4,
         )
         self.btn_banner_fechar.pack(side="left")
+
+        # Banner discreto exibido quando há uma nova versão do próprio Baixador
+        self.banner_app_update = tk.Frame(
+            self.janela,
+            bg=PALETA["banner_info_bg"],
+            highlightbackground=PALETA["banner_info_borda"],
+            highlightthickness=1,
+            padx=14,
+            pady=6,
+        )
+        self.lbl_banner_app_update = tk.Label(
+            self.banner_app_update,
+            text="",
+            font=(FAMILIA_FONTE, 9),
+            bg=PALETA["banner_info_bg"],
+            fg=PALETA["banner_info_fg"],
+            anchor="w",
+        )
+        self.lbl_banner_app_update.pack(side="left", fill="x", expand=True, padx=(0, 10))
+        self.btn_banner_app_baixar = BotaoAcao(
+            self.banner_app_update,
+            text=t("btn_baixar_atualizacao"),
+            command=self._baixar_app_update_pelo_banner,
+            fg_color=PALETA["foco"],
+            hover_color=PALETA["foco"],
+            active_color=PALETA["foco"],
+            cor_fundo=PALETA["banner_info_bg"],
+            font=(FAMILIA_FONTE, 8, "bold"),
+            height=28,
+            radius=6,
+            padding_x=16,
+            min_width=130,
+            icon_name="download",
+            icon_size=14,
+        )
+        self.btn_banner_app_baixar.pack(side="left", padx=(0, 6))
+        self.btn_banner_app_fechar = tk.Button(
+            self.banner_app_update,
+            text="✕",
+            command=self.banner_app_update.pack_forget,
+            bg=PALETA["banner_info_bg"],
+            fg=PALETA["banner_info_fg"],
+            activebackground=PALETA["banner_info_bg"],
+            activeforeground=PALETA["banner_info_fg"],
+            bd=0,
+            highlightthickness=0,
+            cursor="hand2",
+            font=(FAMILIA_FONTE, 9, "bold"),
+            padx=4,
+        )
+        self.btn_banner_app_fechar.pack(side="left")
 
         # Área principal
         principal = ttk.Frame(self.janela, padding=(16, 10, 16, 12))
@@ -1412,8 +1471,8 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
         ):
             messagebox.showwarning(
                 "Formato pode não abrir no After Effects",
-                "O formato escolhido não é H.264/AAC. Ative “Converter ProRes 422 HQ (AE)” "
-                "para gerar um MOV ProRes 422 HQ (áudio PCM 24-bit).",
+                "O formato escolhido não é H.264/AAC. Ative “Converter ProRes 422 LT (AE)” "
+                "para gerar um MOV ProRes 422 LT (áudio PCM 24-bit).",
                 parent=self.janela,
             )
             return
@@ -1558,6 +1617,76 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                 side="top", fill="x", before=self._frame_principal, padx=16, pady=(8, 0)
             )
 
+    def _mostrar_banner_app_update(self, info):
+        self._app_update_info = info
+        if not hasattr(self, "banner_app_update"):
+            return
+        local = str(info.get("local") or VERSAO_APP)
+        remota = str(info.get("remota") or "?")
+        self.lbl_banner_app_update.configure(
+            text=t("aviso_app_desatualizado", local=local, remota=remota)
+        )
+        self.btn_banner_app_baixar.configure(
+            state="normal", text=t("btn_baixar_atualizacao")
+        )
+        if hasattr(self, "_frame_principal") and not self.banner_app_update.winfo_ismapped():
+            self.banner_app_update.pack(
+                side="top", fill="x", before=self._frame_principal, padx=16, pady=(8, 0)
+            )
+
+    def _abrir_pagina_release_app(self, url_pagina):
+        destino = str(url_pagina or URL_APP_RELEASES_PAGE).strip()
+        if not destino.startswith("https://github.com/"):
+            destino = URL_APP_RELEASES_PAGE
+        try:
+            webbrowser.open(destino)
+        except Exception as erro:
+            self.registrar(f"Não foi possível abrir o navegador: {erro}")
+
+    def _baixar_app_update_pelo_banner(self):
+        info = self._app_update_info
+        if not info or self._baixando_app_update:
+            return
+        url_pagina = str(info.get("url_pagina") or URL_APP_RELEASES_PAGE).strip()
+        if os.name == "nt" and info.get("url_instalador"):
+            self._baixando_app_update = True
+            self.btn_banner_app_baixar.configure(
+                state="disabled", text=t("btn_baixando_atualizacao", pct=0)
+            )
+            threading.Thread(
+                target=baixar_instalador_app, args=(self, info), daemon=True
+            ).start()
+        else:
+            self._abrir_pagina_release_app(url_pagina)
+
+    def _executar_instalador_app(self, caminho_exe, versao):
+        confirmar = messagebox.askyesno(
+            t("update_app_pronto_titulo"),
+            t("update_app_pronto_msg", versao=versao),
+            parent=self.janela,
+        )
+        if not confirmar:
+            return
+        try:
+            if os.name == "nt":
+                os.startfile(caminho_exe)
+            else:
+                self._abrir_pagina_release_app(
+                    (self._app_update_info or {}).get("url_pagina")
+                )
+                return
+            self.ao_fechar()
+        except Exception as erro:
+            self.registrar(f"Erro ao iniciar o instalador: {erro}")
+            if messagebox.askyesno(
+                t("update_app_erro_titulo"),
+                t("update_app_erro_msg", erro=str(erro)),
+                parent=self.janela,
+            ):
+                self._abrir_pagina_release_app(
+                    (self._app_update_info or {}).get("url_pagina")
+                )
+
     def _selecionar_idioma_codigo(self, codigo):
         novo = normalizar_idioma(codigo)
         definir_idioma(novo)
@@ -1588,6 +1717,14 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             )
         if hasattr(self, "btn_banner_atualizar"):
             self.btn_banner_atualizar.configure(text=t("btn_atualizar"))
+        if hasattr(self, "lbl_banner_app_update") and self._app_update_info:
+            loc_app = str(self._app_update_info.get("local") or VERSAO_APP)
+            rem_app = str(self._app_update_info.get("remota") or "?")
+            self.lbl_banner_app_update.configure(
+                text=t("aviso_app_desatualizado", local=loc_app, remota=rem_app)
+            )
+        if hasattr(self, "btn_banner_app_baixar") and not self._baixando_app_update:
+            self.btn_banner_app_baixar.configure(text=t("btn_baixar_atualizacao"))
         if hasattr(self, "lbl_url_titulo"):
             self.lbl_url_titulo.configure(text=t("lbl_url_titulo"))
         if hasattr(self, "plataforma"):
@@ -2043,6 +2180,15 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
             daemon=True,
         ).start()
 
+    def verificar_atualizacao_app_em_segundo_plano(self):
+        if self._fechando:
+            return
+        threading.Thread(
+            target=notificar_atualizacao_app_em_segundo_plano,
+            args=(self,),
+            daemon=True,
+        ).start()
+
     def verificar_atualizacoes_em_segundo_plano(self):
         if self.fila_ativa or self.atualizacao_ativa or self._fechando:
             return
@@ -2108,6 +2254,44 @@ class BaixadorApp(TemaMixin, FormatosMixin, FilaMixin, DialogosMixin):
                 elif tipo == "ytdlp_desatualizado":
                     loc_v, rem_v = valor
                     self._mostrar_banner_ytdlp_desatualizado(loc_v, rem_v)
+                elif tipo == "app_update_disponivel":
+                    self._mostrar_banner_app_update(valor)
+                elif tipo == "app_update_progresso":
+                    pct_app = int(valor)
+                    if hasattr(self, "btn_banner_app_baixar"):
+                        self.btn_banner_app_baixar.configure(
+                            state="disabled",
+                            text=t("btn_baixando_atualizacao", pct=pct_app),
+                        )
+                elif tipo == "app_update_pronto":
+                    caminho_exe, versao_app = valor
+                    self._baixando_app_update = False
+                    if hasattr(self, "btn_banner_app_baixar"):
+                        self.btn_banner_app_baixar.configure(
+                            state="normal", text=t("btn_baixar_atualizacao")
+                        )
+                    self.janela.after(
+                        0,
+                        lambda c=caminho_exe, v=versao_app: self._executar_instalador_app(
+                            c, v
+                        ),
+                    )
+                elif tipo == "app_update_erro":
+                    erro_app, url_pag_app = valor
+                    self._baixando_app_update = False
+                    if hasattr(self, "btn_banner_app_baixar"):
+                        self.btn_banner_app_baixar.configure(
+                            state="normal", text=t("btn_baixar_atualizacao")
+                        )
+                    self.registrar(f"Falha ao baixar atualização do Baixador: {erro_app}")
+                    def _perguntar_abrir_release(msg_e=erro_app, u=url_pag_app):
+                        if messagebox.askyesno(
+                            t("update_app_erro_titulo"),
+                            t("update_app_erro_msg", erro=msg_e),
+                            parent=self.janela,
+                        ):
+                            self._abrir_pagina_release_app(u)
+                    self.janela.after(0, _perguntar_abrir_release)
                 elif tipo == "update_ytdlp_fim":
                     titulo_up, msg_up, eh_erro_up = valor
                     self.atualizacao_ativa = False
